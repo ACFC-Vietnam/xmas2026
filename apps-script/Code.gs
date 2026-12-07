@@ -4,7 +4,7 @@
  *
  * What it does
  *   GET  .../exec?key=<Submission ID>
- *   → { ok: true,  wish: { status, statusNote, submittedAt, senderName, senderTeam,
+ *   → { ok: true,  wish: { status, statusNote, submittedAt, senderName, senderTeam, house, unit,
  *                          recipientType, recipientName, recipientTeam, gift, reason, message } }
  *   → { ok: false, code: 'NOT_OPEN' | 'INVALID_KEY' | 'NOT_FOUND' | 'ERROR' }
  *
@@ -36,7 +36,11 @@ var FIELDS = {
   key:           'Submission ID',
   submittedAt:   'Submitted at',
   senderName:    'gọi bạn là gì',
-  senderTeam:    'Bạn đang làm việc ở team',
+  house:         'thuộc nhà nào',            // ACFC / VFBS
+  unit:          'thuộc khối nào',           // Office / Store
+  senderStore:   'tại cửa hàng nào',         // Store staff
+  senderDept:    'tại phòng ban nào',        // Office staff
+  senderLegacy:  'Bạn đang làm việc ở team', // wishes sent before the 07/12 form update
   recipientType: 'dành điều ước này cho ai',
   recipientName: 'đó là ai',
   recipientTeam: 'ở team hay cửa hàng nào vậy',
@@ -90,6 +94,10 @@ function findWish_(key) {
     if (name === 'key') return;
     wish[name] = cols[name] == null ? '' : String(row[cols[name]] || '').trim();
   });
+  // One "team" line for the letter: department or store, plus the company.
+  var where = wish.senderDept || wish.senderStore || wish.senderLegacy;
+  wish.senderTeam = [where, wish.house].filter(String).join(' · ');
+  delete wish.senderDept; delete wish.senderStore; delete wish.senderLegacy;
   return wish;
 }
 

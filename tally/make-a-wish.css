@@ -94,6 +94,33 @@
 }
 .tally-app input::placeholder, .tally-app textarea::placeholder { color: rgba(138, 106, 102, 0.55) !important; }
 
+/* Email-domain warning (Office · ACFC / VFBS) */
+.tally-block-608fa89b-32e4-4401-a530-ccb01881f1a2,
+.tally-block-90e9a76d-4be9-4768-98f9-9d189557c21d {
+  margin: 6px 0 4px !important;
+  padding: 8px 14px !important;
+  font-size: 18px !important; line-height: 1.45 !important;
+  color: var(--mw-red) !important;
+  background: rgba(244, 181, 164, 0.28);
+  border: 1.5px dashed rgba(137, 25, 45, 0.45);
+  border-radius: var(--mw-wob-pill);
+}
+
+/* Department dropdown: same hand-drawn underline as the other fields */
+.tally-app .tally-block-dropdown div:has(input) { width: 100% !important; max-width: none !important; }
+.tally-app .tally-block-dropdown input {
+  background: transparent !important;
+  font-size: 23px !important;
+  color: var(--mw-ink) !important;
+}
+.tally-app .tally-block-dropdown > div > div {
+  border: none !important;
+  border-bottom: 2px solid var(--mw-line) !important;
+  border-radius: var(--mw-wob-line) !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
 /* ---------- PAGE 1 · Envelope ---------- */
 .tally-page-1 { outline: 2px dashed rgba(137, 25, 45, 0.28); outline-offset: -14px; }
 
