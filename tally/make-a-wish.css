@@ -131,30 +131,31 @@
 }
 .tally-app .tally-block-dropdown svg.lucide-chevron-down { color: var(--mw-red) !important; }
 
-/* open list: paper colour with a crimson outline, dark ink text */
-.tally-app .tally-block-dropdown .tally-context-menu {
+/* open list (Tally renders it in a portal at the end of <body>, also used by the phone country picker):
+   paper colour with a crimson outline, dark ink text */
+body .tally-context-menu {
   background: var(--mw-paper) !important;
   border: 1.5px solid var(--mw-red) !important;
   border-radius: 18px 12px 20px 14px / 14px 20px 12px 18px !important;
   box-shadow: 0 6px 18px rgba(94, 15, 30, 0.18) !important;
 }
-.tally-app .tally-block-dropdown .tally-context-menu > div,
-.tally-app .tally-block-dropdown .tally-context-menu [role="listbox"] {
+body .tally-context-menu > div,
+body .tally-context-menu [role="listbox"] {
   background: transparent !important;
 }
-.tally-app .tally-block-dropdown .tally-context-menu [role="option"],
-.tally-app .tally-block-dropdown .tally-context-menu [role="option"] span {
+body .tally-context-menu [role="option"],
+body .tally-context-menu [role="option"] span {
   background: transparent !important;
   color: var(--mw-ink) !important;
   font-size: 19px !important;
 }
-.tally-app .tally-block-dropdown .tally-context-menu [role="option"]:hover,
-.tally-app .tally-block-dropdown .tally-context-menu [role="option"].selected,
-.tally-app .tally-block-dropdown .tally-context-menu [role="option"][aria-selected="true"] {
+body .tally-context-menu [role="option"]:hover,
+body .tally-context-menu [role="option"].selected,
+body .tally-context-menu [role="option"][aria-selected="true"] {
   background: rgba(244, 181, 164, 0.35) !important;
   border-radius: 8px !important;
 }
-.tally-app .tally-block-dropdown .tally-context-menu svg { color: var(--mw-red) !important; }
+body .tally-context-menu svg { color: var(--mw-red) !important; }
 
 /* ---------- PAGE 1 · Envelope ---------- */
 .tally-page-1 { outline: 2px dashed rgba(137, 25, 45, 0.28); outline-offset: -14px; }
