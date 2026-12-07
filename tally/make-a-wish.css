@@ -1,5 +1,5 @@
 /* =========================================================
-   Make A Wish 2026 — Tally custom CSS (form LDKGNO) · v3 "handcrafted × KV"
+   Make A Wish 2026 — Tally custom CSS (form LDKGNO) · v3.1 "handcrafted × KV" (7/12: dropdown + house/unit chips)
    Paste into Tally: Customize → Custom CSS (replace everything), then Publish.
    Theme font is set to Patrick Hand in Tally's own font setting.
    Colours follow the Make A Wish KV (crimson / gold / blush / cream).
@@ -208,7 +208,7 @@ body .tally-context-menu svg { color: var(--mw-red) !important; }
   background: var(--mw-paper); padding: 0 8px 0 2px;
 }
 
-/* Recipient choices as sticker tags */
+/* Choice chips (house, unit, recipient) as sticker tags */
 .tally-page-1 .tally-block-multiple-choice-option { display: inline-block !important; margin: 0 10px 4px 0 !important; }
 .tally-page-1 .tally-multiple-choice-option { padding-bottom: 8px !important; }
 .tally-page-1 .tally-multiple-choice-option > div {
@@ -226,6 +226,10 @@ body .tally-context-menu svg { color: var(--mw-red) !important; }
 .tally-block-7583b7d2-8428-4589-8375-4ef850f16647 .tally-multiple-choice-option > div { transform: rotate(1deg); }
 .tally-block-c4979cd9-0c54-40d1-842b-c6ea01043890 .tally-multiple-choice-option > div { transform: rotate(-0.6deg); }
 .tally-block-8dba4778-10fa-4e16-9594-b1e316918940 .tally-multiple-choice-option > div { transform: rotate(1.4deg); }
+.tally-block-b4d86350-9ede-4594-9015-c3a3bad6a1ec .tally-multiple-choice-option > div { transform: rotate(-1deg); }   /* ACFC */
+.tally-block-8a17d819-c299-4202-b60b-42233abc6352 .tally-multiple-choice-option > div { transform: rotate(1.2deg); }  /* VFBS */
+.tally-block-1d0c789c-1984-4bfe-aadd-4b540b069e1e .tally-multiple-choice-option > div { transform: rotate(0.8deg); }  /* Office */
+.tally-block-e902f925-bc38-4b4b-9808-3c85a79f5772 .tally-multiple-choice-option > div { transform: rotate(-1.3deg); } /* Store */
 .tally-page-1 .tally-multiple-choice-option.tally-multiple-choice-option-selected > div,
 .tally-page-1 .tally-multiple-choice-option.tally-multiple-choice-option-selected > div:focus-within {
   background: #FFF1EC !important;
@@ -374,7 +378,8 @@ body .tally-context-menu svg { color: var(--mw-red) !important; }
   .tally-page-1 .tally-block-form-title { padding-right: 70px; }
   .tally-block-form-title h1 { font-size: 34px !important; }
   .tally-block-title h3 { font-size: 20px !important; }
-  .tally-app div[class*=' tally-block-input'] input { font-size: 21px !important; }
+  .tally-app div[class*=' tally-block-input'] input,
+  .tally-app .tally-block-dropdown input { font-size: 21px !important; }
   .tally-page-1 .tally-multiple-choice-option > div { font-size: 19px !important; padding: 8px 16px !important; }
   .tally-page-2 { background: radial-gradient(rgba(59,42,32,.035) 1px, transparent 1.3px) 0 0 / 7px 7px, var(--mw-paper); }
   .tally-block-12782d5e-df6a-4d7a-a45b-1114e5af304f,
