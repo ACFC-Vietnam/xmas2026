@@ -87,6 +87,11 @@ img { max-width: 100%; display: block; }
   content: "✦"; position: absolute; top: 50%; margin-top: -.5em;
   font-size: .42em; font-weight: 400; color: var(--cream); text-shadow: 0 0 12px rgba(246, 220, 147, .8);
 }
+.hero h1.script { /* Make A Wish keeps its handwritten script */
+  font-family: var(--script); font-weight: 700; text-transform: none; letter-spacing: 0;
+  font-size: clamp(48px, 7.5vw, 80px); color: var(--gold-light);
+  text-shadow: 0 3px 0 var(--crimson-deep), 0 10px 26px rgba(0, 0, 0, .3);
+}
 .hero h1::before { left: 6px; }
 .hero h1::after { right: 6px; }
 .hero p { margin: 0 auto; max-width: 560px; font-size: 21px; line-height: 1.55; opacity: .9; }
@@ -154,7 +159,7 @@ a.event-card:hover { transform: rotate(0deg) translateY(-6px); }
   padding: 3px 14px 4px; border-radius: var(--wob-pill);
   background: var(--gold-soft); color: var(--crimson);
 }
-.event-card h2 { font-family: var(--display); font-size: 34px; margin: 4px 0 0; color: var(--crimson); line-height: 1.1; font-weight: 900; text-transform: uppercase; letter-spacing: .5px; }
+.event-card h2 { font-family: var(--script); font-size: 42px; margin: 2px 0 0; color: var(--crimson); line-height: 1.05; font-weight: 700; }
 .event-card p { margin: 0; color: var(--ink-soft); line-height: 1.5; font-size: 19px; }
 .event-card .cta { margin-top: auto; padding-top: 12px; font-size: 21px; color: var(--red); }
 .event-card .stamp {

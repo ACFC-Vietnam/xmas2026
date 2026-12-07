@@ -91,11 +91,11 @@
       x: Math.random() * w,
       y: anywhere ? Math.random() * h : -24,
       // closer (bigger) crystals fall a bit faster; dots drift slowly in the distance
-      speed: crystal ? 0.45 + size * 0.035 + Math.random() * 0.25 : 0.3 + Math.random() * 0.45,
-      drift: Math.random() * 0.6 - 0.3,
+      speed: crystal ? 0.25 + size * 0.02 + Math.random() * 0.15 : 0.18 + Math.random() * 0.25,
+      drift: Math.random() * 0.4 - 0.2,
       phase: Math.random() * Math.PI * 2,
       angle: Math.random() * Math.PI * 2,
-      spin: (Math.random() - 0.5) * 0.012,
+      spin: (Math.random() - 0.5) * 0.008,
       alpha: crystal ? 0.7 + Math.random() * 0.3 : 0.3 + Math.random() * 0.4
     };
   }
@@ -116,7 +116,7 @@
     for (var i = 0; i < flakes.length; i++) {
       var f = flakes[i];
       f.y += f.speed;
-      f.x += f.drift + Math.sin(t / 1600 + f.phase) * 0.3;
+      f.x += f.drift + Math.sin(t / 2200 + f.phase) * 0.22;
       if (f.y > h + 24) { flakes[i] = make(false); continue; }
       ctx.globalAlpha = f.alpha;
       if (f.crystal) {
