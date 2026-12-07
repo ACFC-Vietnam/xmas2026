@@ -130,6 +130,10 @@
   outline: none !important;
 }
 .tally-app .tally-block-dropdown svg.lucide-chevron-down { color: var(--mw-red) !important; }
+/* Tally's long-text fade uses the crimson page colour: repaint it in paper */
+.tally-app .tally-block-dropdown div:has(> input[role="combobox"])::before {
+  background: linear-gradient(to right, rgba(255, 249, 239, 0), var(--mw-paper)) !important;
+}
 
 /* open list (Tally renders it in a portal at the end of <body>, also used by the phone country picker):
    paper colour with a crimson outline, dark ink text */
