@@ -1,4 +1,4 @@
-/* Falling snow: soft dots in the distance + rotating six-armed crystals up close.
+/* Falling snow: blurred, out-of-focus dots in the distance + rotating six-armed crystals up close.
    Crystals are drawn once to small off-screen canvases (sprites) and reused every frame,
    so it costs about the same as plain dots. Pauses when the tab is hidden; off for reduced motion. */
 (function () {
@@ -62,13 +62,31 @@
   }
   var sprites = [makeSprite(0), makeSprite(1), makeSprite(2)];
 
+  /* ---------- blurred far-away dots ----------
+     A soft radial-gradient sprite gives an out-of-focus look (like a camera's depth of field)
+     without ctx.filter, which older iPhones don't support and which is slow per frame. */
+  function makeBlurDot(softness) {
+    var size = 48, c = document.createElement('canvas');
+    c.width = c.height = size * dpr;
+    var g = c.getContext('2d');
+    g.scale(dpr, dpr);
+    var grad = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    grad.addColorStop(0, 'rgba(255, 248, 230, 1)');
+    grad.addColorStop(softness, 'rgba(255, 248, 230, .55)');
+    grad.addColorStop(1, 'rgba(255, 248, 230, 0)');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, size, size);
+    return c;
+  }
+  var blurDots = [makeBlurDot(0.35), makeBlurDot(0.2)]; // slightly soft, very soft
+
   /* ---------- particles ---------- */
   function make(anywhere) {
     var crystal = Math.random() < CRYSTAL_SHARE;
-    var size = crystal ? 9 + Math.random() * 13 : 0.8 + Math.random() * 1.8; // px: crystal diameter / dot radius
+    var size = crystal ? 9 + Math.random() * 13 : 5 + Math.random() * 7; // px: crystal diameter / blurred-dot diameter
     return {
       crystal: crystal,
-      sprite: crystal ? sprites[(Math.random() * sprites.length) | 0] : null,
+      sprite: crystal ? sprites[(Math.random() * sprites.length) | 0] : blurDots[(Math.random() * blurDots.length) | 0],
       size: size,
       x: Math.random() * w,
       y: anywhere ? Math.random() * h : -24,
@@ -78,7 +96,7 @@
       phase: Math.random() * Math.PI * 2,
       angle: Math.random() * Math.PI * 2,
       spin: (Math.random() - 0.5) * 0.012,
-      alpha: crystal ? 0.7 + Math.random() * 0.3 : 0.35 + Math.random() * 0.45
+      alpha: crystal ? 0.7 + Math.random() * 0.3 : 0.3 + Math.random() * 0.4
     };
   }
 
@@ -109,10 +127,7 @@
         ctx.drawImage(f.sprite, -f.size / 2, -f.size / 2, f.size, f.size);
         ctx.restore();
       } else {
-        ctx.beginPath();
-        ctx.fillStyle = COLOR;
-        ctx.arc(f.x, f.y, f.size, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.drawImage(f.sprite, f.x - f.size / 2, f.y - f.size / 2, f.size, f.size);
       }
     }
     ctx.globalAlpha = 1;
