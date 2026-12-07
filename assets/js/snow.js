@@ -1,9 +1,86 @@
-/* Light falling snow on a fixed canvas. Pauses when the tab is hidden; off for reduced motion. */
+/* Falling snow: soft dots in the distance + rotating six-armed crystals up close.
+   Crystals are drawn once to small off-screen canvases (sprites) and reused every frame,
+   so it costs about the same as plain dots. Pauses when the tab is hidden; off for reduced motion. */
 (function () {
   var canvas = document.getElementById('snow');
   if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var ctx = canvas.getContext('2d');
-  var flakes = [], w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 2), running = true;
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var flakes = [], w = 0, h = 0, running = true;
+
+  var CRYSTAL_SHARE = 0.32;               // ~1 in 3 flakes is a crystal, the rest are dots
+  var COLOR = 'rgba(255, 248, 230, 1)';   // warm white, matches the KV cream
+  var SPRITE_PX = 64;                      // sprite resolution (scaled down when drawn)
+
+  /* ---------- crystal designs ---------- */
+  function makeSprite(design) {
+    var c = document.createElement('canvas');
+    c.width = c.height = SPRITE_PX * dpr;
+    var g = c.getContext('2d');
+    g.scale(dpr, dpr);
+    g.translate(SPRITE_PX / 2, SPRITE_PX / 2);
+    g.strokeStyle = COLOR;
+    g.fillStyle = COLOR;
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    g.shadowColor = 'rgba(255, 240, 200, .55)';
+    g.shadowBlur = 3;
+    var R = SPRITE_PX / 2 - 5;
+    g.lineWidth = R * 0.11;
+
+    for (var i = 0; i < 6; i++) {
+      g.save();
+      g.rotate(i * Math.PI / 3);
+      g.beginPath();
+      g.moveTo(0, 0); g.lineTo(0, -R);                      // main arm
+      if (design === 0) {                                   // classic: two pairs of branches
+        branch(g, R * 0.42, R * 0.30);
+        branch(g, R * 0.70, R * 0.22);
+      } else if (design === 1) {                            // fern: three short branch pairs
+        branch(g, R * 0.30, R * 0.20);
+        branch(g, R * 0.52, R * 0.24);
+        branch(g, R * 0.74, R * 0.16);
+      } else {                                              // star: arrow tips + dot
+        g.moveTo(-R * 0.16, -R * 0.78); g.lineTo(0, -R * 0.62); g.lineTo(R * 0.16, -R * 0.78);
+      }
+      g.stroke();
+      if (design === 2) { g.beginPath(); g.arc(0, -R * 0.42, R * 0.07, 0, Math.PI * 2); g.fill(); }
+      g.restore();
+    }
+    // small hexagon heart
+    g.beginPath();
+    for (var k = 0; k < 6; k++) {
+      var a = k * Math.PI / 3, r = R * 0.14;
+      g[k ? 'lineTo' : 'moveTo'](Math.sin(a) * r, -Math.cos(a) * r);
+    }
+    g.closePath(); g.fill();
+    return c;
+  }
+  function branch(g, at, len) {
+    g.moveTo(0, -at); g.lineTo(-len, -at - len);
+    g.moveTo(0, -at); g.lineTo(len, -at - len);
+  }
+  var sprites = [makeSprite(0), makeSprite(1), makeSprite(2)];
+
+  /* ---------- particles ---------- */
+  function make(anywhere) {
+    var crystal = Math.random() < CRYSTAL_SHARE;
+    var size = crystal ? 9 + Math.random() * 13 : 0.8 + Math.random() * 1.8; // px: crystal diameter / dot radius
+    return {
+      crystal: crystal,
+      sprite: crystal ? sprites[(Math.random() * sprites.length) | 0] : null,
+      size: size,
+      x: Math.random() * w,
+      y: anywhere ? Math.random() * h : -24,
+      // closer (bigger) crystals fall a bit faster; dots drift slowly in the distance
+      speed: crystal ? 0.45 + size * 0.035 + Math.random() * 0.25 : 0.3 + Math.random() * 0.45,
+      drift: Math.random() * 0.6 - 0.3,
+      phase: Math.random() * Math.PI * 2,
+      angle: Math.random() * Math.PI * 2,
+      spin: (Math.random() - 0.5) * 0.012,
+      alpha: crystal ? 0.7 + Math.random() * 0.3 : 0.35 + Math.random() * 0.45
+    };
+  }
 
   function resize() {
     w = window.innerWidth; h = window.innerHeight;
@@ -14,32 +91,34 @@
     while (flakes.length < target) flakes.push(make(true));
     flakes.length = target;
   }
-  function make(anywhere) {
-    return {
-      x: Math.random() * w,
-      y: anywhere ? Math.random() * h : -10,
-      r: Math.random() * 2.2 + 0.8,
-      s: Math.random() * 0.6 + 0.35,
-      drift: Math.random() * 0.6 - 0.3,
-      phase: Math.random() * Math.PI * 2,
-      a: Math.random() * 0.5 + 0.35
-    };
-  }
+
   function tick(t) {
     if (!running) return;
     ctx.clearRect(0, 0, w, h);
     for (var i = 0; i < flakes.length; i++) {
       var f = flakes[i];
-      f.y += f.s;
-      f.x += f.drift + Math.sin(t / 1600 + f.phase) * 0.25;
-      if (f.y > h + 10) flakes[i] = make(false);
-      ctx.beginPath();
-      ctx.fillStyle = 'rgba(255,255,255,' + f.a + ')';
-      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-      ctx.fill();
+      f.y += f.speed;
+      f.x += f.drift + Math.sin(t / 1600 + f.phase) * 0.3;
+      if (f.y > h + 24) { flakes[i] = make(false); continue; }
+      ctx.globalAlpha = f.alpha;
+      if (f.crystal) {
+        f.angle += f.spin;
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.rotate(f.angle);
+        ctx.drawImage(f.sprite, -f.size / 2, -f.size / 2, f.size, f.size);
+        ctx.restore();
+      } else {
+        ctx.beginPath();
+        ctx.fillStyle = COLOR;
+        ctx.arc(f.x, f.y, f.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
+    ctx.globalAlpha = 1;
     requestAnimationFrame(tick);
   }
+
   document.addEventListener('visibilitychange', function () {
     running = !document.hidden;
     if (running) requestAnimationFrame(tick);
