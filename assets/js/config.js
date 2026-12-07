@@ -3,8 +3,11 @@
 window.XMAS_CONFIG = {
   tallyFormId: 'LDKGNO',
 
-  // Make A Wish closes (Tally also closes the form itself at this time).
-  formCloseAt: '2026-12-20T23:59:59+07:00',
+  // Make A Wish closes (Tally also closes the form itself at this time) — per the KV.
+  formCloseAt: '2026-12-18T23:59:59+07:00',
+
+  // Christmas event day.
+  eventDate: '2026-12-23',
 
   // Wish Status page opens. The Apps Script enforces the same date server-side.
   wishStatusOpenAt: '2026-12-21T00:00:00+07:00',

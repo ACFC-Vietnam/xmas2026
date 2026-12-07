@@ -13,8 +13,9 @@ Hub site for ACFC's Christmas 2026 event series. Live at **https://acfc-vietnam.
 
 ## Key dates (Vietnam time)
 - 30/11/2026: launch
-- 20/12/2026 23:59: form closes (set in Tally)
-- 21/12/2026 00:00: Wish Status opens (enforced by the Apps Script)
+- Fri 18/12/2026 23:59: form closes (per the KV; set in Tally)
+- Mon 21/12/2026 00:00: Wish Status opens (enforced by the Apps Script)
+- Wed 23/12/2026: Christmas event
 
 ## Testing
 - Preview the ceremony without submitting: `/make-a-wish/#preview-key=Test12`

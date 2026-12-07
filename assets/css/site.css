@@ -90,6 +90,13 @@ img { max-width: 100%; display: block; }
 .hero h1::before { left: 6px; }
 .hero h1::after { right: 6px; }
 .hero p { margin: 0 auto; max-width: 560px; font-size: 21px; line-height: 1.55; opacity: .9; }
+.hero .event-date {
+  display: inline-block; margin: 0 auto 14px; padding: 5px 18px 6px;
+  font-size: 19px; color: var(--cta-text); opacity: 1;
+  background: linear-gradient(180deg, var(--gold-light), var(--gold-mid));
+  border-radius: var(--wob-pill); transform: rotate(-1deg);
+  box-shadow: 0 0 0 2px rgba(244, 181, 164, .5);
+}
 
 /* Buttons: sketchy pill with offset ink shadow */
 .btn {
