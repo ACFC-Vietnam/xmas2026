@@ -21,5 +21,5 @@ window.XMAS_CONFIG = {
   ga4MeasurementId: '',
 
   // Paste the Apps Script web-app URL (ends in /exec) after deploying apps-script/Code.gs.
-  appsScriptUrl: ''
+  appsScriptUrl: 'https://script.google.com/macros/s/AKfycbzBBKI9ay520mCFB8I958oTR2UIFfw4jWc7r6SFLaZlLg96dS5cOk0g8U53PRWFcT4G/exec'
 };
