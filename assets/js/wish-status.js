@@ -2,7 +2,7 @@
    The Apps Script also refuses lookups before the opening time, so this client-side lock is cosmetic. */
 (function () {
   var cfg = window.XMAS_CONFIG || {};
-  var openAt = Date.parse(cfg.wishStatusOpenAt || '2026-12-19T00:00:00+07:00');
+  var openAt = Date.parse(cfg.wishStatusOpenAt || '2026-12-18T00:00:00+07:00');
   var $ = function (id) { return document.getElementById(id); };
 
   var vLocked = $('view-locked'), vLookup = $('view-lookup'), vResult = $('view-result');

@@ -4,13 +4,13 @@ window.XMAS_CONFIG = {
   tallyFormId: 'LDKGNO',
 
   // Make A Wish closes (Tally also closes the form itself at this time) — per the KV.
-  formCloseAt: '2026-12-18T23:59:59+07:00',
+  formCloseAt: '2026-12-17T23:59:59+07:00',
 
   // Christmas event day.
   eventDate: '2026-12-23',
 
   // Wish Status page opens. The Apps Script enforces the same date server-side.
-  wishStatusOpenAt: '2026-12-19T00:00:00+07:00',
+  wishStatusOpenAt: '2026-12-18T00:00:00+07:00',
 
   // false = the form keeps its own paper background inside a letter frame (safe default).
   // Set to true ONLY after tally/make-a-wish.css is pasted into Tally's Custom CSS box,

@@ -15,6 +15,6 @@ Owner account: **communication.acfc@gmail.com**. Do this after Tally's Google Sh
 7. Copy the URL ending in `/exec` and paste it into `appsScriptUrl` in `assets/js/config.js`.
 
 Notes:
-- Lookups return `NOT_OPEN` before **19/12/2026 00:00** (Vietnam time), whatever the website shows.
+- Lookups return `NOT_OPEN` before **18/12/2026 00:00** (Vietnam time), whatever the website shows.
 - Only the fields listed in `FIELDS` are returned. Email and phone are never sent.
 - After editing the code, use **Deploy → Manage deployments → Edit → New version** so the `/exec` URL stays the same.

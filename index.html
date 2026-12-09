@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/site.css?v=20261209d">
+  <link rel="stylesheet" href="assets/css/site.css?v=20261209g">
   <style>
     /* Site frame: the pages load in #view; the music player lives here and never reloads. */
     html, body { height: 100%; margin: 0; overflow: hidden; background: #89192D; }
@@ -43,7 +43,7 @@
       var p = new URLSearchParams(location.search).get('p') || 'home/';
       if (!/^(home|make-a-wish|wish-status)\/(#[\w=-]*)?$/.test(p)) p = 'home/';
       // The version query skips copies of the pages cached before the music moved here.
-      view.src = p.replace(/^([^#]*)/, '$1?v=20261209f');
+      view.src = p.replace(/^([^#]*)/, '$1?v=20261209g');
 
       // Keep the address bar and tab title in step with the page being shown.
       view.addEventListener('load', function () {
@@ -61,6 +61,6 @@
       };
     })();
   </script>
-  <script src="assets/js/bgm.js?v=20261209d"></script>
+  <script src="assets/js/bgm.js?v=20261209g"></script>
 </body>
 </html>

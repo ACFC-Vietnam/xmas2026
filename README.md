@@ -5,9 +5,9 @@ Hub site for ACFC's Christmas 2026 event series. Live at **https://acfc-vietnam.
 | Path | What |
 |---|---|
 | `/` | Site frame: holds the background music (`assets/js/bgm.js`) and shows the pages below in a full-screen frame, so the music never stops between pages. Address bar shows `/?p=make-a-wish/` etc. |
-| `/home/` | Series hub. The Wish Status card appears automatically from 19/12/2026 00:00 |
+| `/home/` | Series hub. The Wish Status card appears automatically from 18/12/2026 00:00 |
 | `/make-a-wish/` | Embedded Tally form `LDKGNO` + sealing ceremony + key (copy / save as image) |
-| `/wish-status/` | Countdown until 19/12/2026 00:00, then key lookup (via Apps Script) |
+| `/wish-status/` | Countdown until 18/12/2026 00:00, then key lookup (via Apps Script) |
 | `assets/js/frame.js` | On every page: opened directly → reloads inside the frame; inside the frame → passes taps up so the first tap starts the music |
 | `assets/audio/xmas-medley.mp3` | Original instrumental medley (Jingle Bells → We Wish You a Merry Christmas → Deck the Halls → Jingle Bells), rendered by `tools/render-bgm.py` |
 | `assets/js/config.js` | **All settings**: form ID, dates, Apps Script URL, transparent embed switch |
@@ -16,8 +16,8 @@ Hub site for ACFC's Christmas 2026 event series. Live at **https://acfc-vietnam.
 
 ## Key dates (Vietnam time)
 - 30/11/2026: launch
-- Fri 18/12/2026 23:59: form closes (per the KV; set in Tally)
-- Sat 19/12/2026 00:00: Wish Status opens (enforced by the Apps Script)
+- Thu 17/12/2026 23:59: form closes (set in Tally)
+- Fri 18/12/2026 00:00: Wish Status opens (enforced by the Apps Script)
 - Wed 23/12/2026: Christmas event
 
 ## Testing
