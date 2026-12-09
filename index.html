@@ -43,7 +43,7 @@
       var p = new URLSearchParams(location.search).get('p') || 'home/';
       if (!/^(home|make-a-wish|wish-status)\/(#[\w=-]*)?$/.test(p)) p = 'home/';
       // The version query skips copies of the pages cached before the music moved here.
-      view.src = p.replace(/^([^#]*)/, '$1?v=20261209e');
+      view.src = p.replace(/^([^#]*)/, '$1?v=20261209f');
 
       // Keep the address bar and tab title in step with the page being shown.
       view.addEventListener('load', function () {
