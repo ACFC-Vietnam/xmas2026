@@ -4,9 +4,9 @@ Hub site for ACFC's Christmas 2026 event series. Live at **https://acfc-vietnam.
 
 | Path | What |
 |---|---|
-| `/` | Series hub. The Wish Status card appears automatically from 21/12/2026 00:00 |
+| `/` | Series hub. The Wish Status card appears automatically from 19/12/2026 00:00 |
 | `/make-a-wish/` | Embedded Tally form `LDKGNO` + sealing ceremony + key (copy / save as image) |
-| `/wish-status/` | Countdown until 21/12/2026 00:00, then key lookup (via Apps Script) |
+| `/wish-status/` | Countdown until 19/12/2026 00:00, then key lookup (via Apps Script) |
 | `assets/js/config.js` | **All settings**: form ID, dates, Apps Script URL, transparent embed switch |
 | `apps-script/` | Status lookup backend for communication.acfc@gmail.com (setup in its README) |
 | `tally/` | Custom CSS for the Tally form (paste into Tally, see its README) |
@@ -14,7 +14,7 @@ Hub site for ACFC's Christmas 2026 event series. Live at **https://acfc-vietnam.
 ## Key dates (Vietnam time)
 - 30/11/2026: launch
 - Fri 18/12/2026 23:59: form closes (per the KV; set in Tally)
-- Mon 21/12/2026 00:00: Wish Status opens (enforced by the Apps Script)
+- Sat 19/12/2026 00:00: Wish Status opens (enforced by the Apps Script)
 - Wed 23/12/2026: Christmas event
 
 ## Testing

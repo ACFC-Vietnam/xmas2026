@@ -24,7 +24,7 @@ var CONFIG = {
   SHEET_NAME: '',
 
   // Lookups are refused before this moment (Vietnam time). Must match assets/js/config.js.
-  OPEN_AT: '2026-12-21T00:00:00+07:00',
+  OPEN_AT: '2026-12-19T00:00:00+07:00',
 
   // Seconds a found wish is cached (lower = HR status edits show up faster).
   CACHE_SECONDS: 60
