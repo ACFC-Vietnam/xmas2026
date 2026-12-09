@@ -19,75 +19,47 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Patrick+Hand&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/site.css?v=20261209b">
+  <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/site.css?v=20261209c">
+  <style>
+    /* Site frame: the pages load in #view; the music player lives here and never reloads. */
+    html, body { height: 100%; margin: 0; overflow: hidden; background: #89192D; }
+    #view { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #89192D; }
+  </style>
 </head>
 <body>
-  <canvas id="snow" aria-hidden="true"></canvas>
+  <iframe id="view" title="ACFC & VFBS Xmas 2026" allow="clipboard-write; autoplay"></iframe>
 
-  <div class="wrap">
-    <header class="site-header">
-      <a class="brand" href="./">
-        <span class="brand-mark" aria-hidden="true">🎄</span>
-        <span class="brand-text">ACFC & VFBS Xmas<small>2026</small></span>
-      </a>
-    </header>
-
-    <section class="hero">
-      <h1>Giáng Sinh 2026</h1>
-      <p class="event-date" hidden>✦ Sự kiện Giáng Sinh · Thứ Tư 23/12/2026 ✦</p>
-      <p>Mùa yêu thương lại về rồi! Cùng chúng mình tham gia các hoạt động Giáng Sinh năm nay nhé ✨</p>
-    </section>
-
-    <main class="events" id="events">
-      <a class="event-card paper tape" href="make-a-wish/" data-track="open_make_a_wish">
-        <span class="stamp" aria-hidden="true">💌</span>
-        <span class="tag">Đang mở · đến 23:59 18/12</span>
-        <h2>Make A Wish</h2>
-        <p>Viết một lá thư điều ước cho chính mình hay đồng nghiệp, biết đâu điều ước sẽ thành hiện thực đó.</p>
-        <span class="cta">Viết thư ngay →</span>
-      </a>
-
-      <!-- Revealed automatically from 19/12/2026 00:00 (see script below). -->
-      <a class="event-card paper tape tape-green" href="wish-status/" id="card-wish-status" data-track="open_wish_status" hidden>
-        <span class="stamp" aria-hidden="true">🔑</span>
-        <span class="tag">Đã mở</span>
-        <h2>Tra cứu điều ước</h2>
-        <p>Dùng chìa khoá điều ước của bạn để xem lá thư của mình đang đi tới đâu rồi nhé.</p>
-        <span class="cta">Tra cứu →</span>
-      </a>
-
-      <!-- Teaser for the wish-status page; swapped for the real card from 19/12/2026 00:00. -->
-      <div class="event-card soon" id="card-wish-status-soon">
-        <span class="stamp" aria-hidden="true">🔑</span>
-        <span class="tag">Sắp ra mắt · 00:00 19/12</span>
-        <h2>Tra cứu điều ước</h2>
-        <p>Từ 00:00 Thứ Bảy ngày 19/12, bạn có thể dùng chìa khoá điều ước (mã trong email xác nhận) để xem lá thư của mình đang đi tới đâu rồi nhé!</p>
-      </div>
-    </main>
-
-    <footer class="site-footer">ACFC & VFBS · HR Department · Xmas 2026</footer>
-  </div>
-
-  <script src="assets/js/config.js?v=20261209b"></script>
-  <script src="assets/js/analytics.js?v=20261209b"></script>
-  <script src="assets/js/snow.js?v=20261209b"></script>
-  <script src="assets/js/bgm.js?v=20261209b"></script>
   <script>
     (function () {
-      var c = window.XMAS_CONFIG || {};
-      var now = Date.now();
-      if (c.wishStatusOpenAt && now >= Date.parse(c.wishStatusOpenAt)) {
-        var card = document.getElementById('card-wish-status');
-        if (card) card.hidden = false;
-        var soon = document.getElementById('card-wish-status-soon');
-        if (soon) soon.hidden = true;
+      // Shown inside itself (an old "../" link)? Show the hub instead.
+      if (window.top !== window.self) {
+        try { if (window.parent.__xmasShell) { location.replace('home/'); return; } } catch (e) {}
       }
-      if (c.formCloseAt && now > Date.parse(c.formCloseAt)) {
-        var tag = document.querySelector('a[href="make-a-wish/"] .tag');
-        if (tag) tag.textContent = 'Đã đóng';
-      }
+      window.__xmasShell = true;
+
+      var base = location.pathname.replace(/index\.html$/, '');
+      var view = document.getElementById('view');
+      var p = new URLSearchParams(location.search).get('p') || 'home/';
+      if (!/^(home|make-a-wish|wish-status)\/(#[\w=-]*)?$/.test(p)) p = 'home/';
+      view.src = p;
+
+      // Keep the address bar and tab title in step with the page being shown.
+      view.addEventListener('load', function () {
+        try {
+          var w = view.contentWindow;
+          var rel = w.location.pathname.indexOf(base) === 0 ? w.location.pathname.slice(base.length) : 'home/';
+          history.replaceState(null, '', base + (rel && rel !== 'home/' ? '?p=' + encodeURIComponent(rel) : ''));
+          document.title = w.document.title;
+        } catch (e) {}
+      });
+
+      // Music on/off events are reported through the page's analytics (if configured).
+      window.xmasTrack = function (name, params) {
+        try { view.contentWindow.xmasTrack && view.contentWindow.xmasTrack(name, params); } catch (e) {}
+      };
     })();
   </script>
+  <script src="assets/js/bgm.js?v=20261209c"></script>
 </body>
 </html>

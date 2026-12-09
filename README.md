@@ -4,9 +4,12 @@ Hub site for ACFC's Christmas 2026 event series. Live at **https://acfc-vietnam.
 
 | Path | What |
 |---|---|
-| `/` | Series hub. The Wish Status card appears automatically from 19/12/2026 00:00 |
+| `/` | Site frame: holds the background music (`assets/js/bgm.js`) and shows the pages below in a full-screen frame, so the music never stops between pages. Address bar shows `/?p=make-a-wish/` etc. |
+| `/home/` | Series hub. The Wish Status card appears automatically from 19/12/2026 00:00 |
 | `/make-a-wish/` | Embedded Tally form `LDKGNO` + sealing ceremony + key (copy / save as image) |
 | `/wish-status/` | Countdown until 19/12/2026 00:00, then key lookup (via Apps Script) |
+| `assets/js/frame.js` | On every page: opened directly → reloads inside the frame; inside the frame → passes taps up so the first tap starts the music |
+| `assets/audio/xmas-medley.mp3` | Original instrumental medley (Jingle Bells → We Wish You a Merry Christmas → Deck the Halls → Jingle Bells), rendered by `tools/render-bgm.py` |
 | `assets/js/config.js` | **All settings**: form ID, dates, Apps Script URL, transparent embed switch |
 | `apps-script/` | Status lookup backend for communication.acfc@gmail.com (setup in its README) |
 | `tally/` | Custom CSS for the Tally form (paste into Tally, see its README) |
@@ -18,7 +21,7 @@ Hub site for ACFC's Christmas 2026 event series. Live at **https://acfc-vietnam.
 - Wed 23/12/2026: Christmas event
 
 ## Testing
-- Preview the ceremony without submitting: `/make-a-wish/#preview-key=Test12`
+- Preview the ceremony without submitting: `/?p=make-a-wish/%23preview-key%3DTest12` (or `/make-a-wish/#preview-key=Test12`, which redirects there)
 - Delete test submissions in Tally before launch.
 
 ## Placeholder art

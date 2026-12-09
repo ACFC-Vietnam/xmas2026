@@ -1,4 +1,5 @@
 /* Background music: an instrumental Christmas medley, made for this site (public-domain melodies).
+   Loaded once by the site frame (/index.html), so the music keeps playing while visitors move between pages.
    - On by default. Browsers block sound until the visitor interacts, so it starts (with a fade-in)
      on the first tap / click / key press anywhere on the page.
    - The 🔊 / 🔇 button turns it off or on. The choice is remembered on every page.
@@ -117,7 +118,7 @@
   // First touch anywhere starts the music (if it's on).
   var GESTURES = ['pointerdown', 'touchend', 'keydown'];
   function onGesture(e) {
-    if (e && e.target && btn.contains(e.target)) return; // the button handles itself
+    if (e && e.target && e.target.nodeType === 1 && btn.contains(e.target)) return; // the button handles itself
     if (getPref() !== 'on' || playing) return detachGesture();
     play().then(detachGesture, function () {});
   }
@@ -147,6 +148,9 @@
   });
   window.addEventListener('pagehide', savePos);
   setInterval(function () { if (playing) savePos(); }, 2000);
+
+  // Pages shown inside the site frame (see assets/js/frame.js) forward their taps here.
+  window.xmasBgm = { gesture: function () { onGesture(null); } };
 
   // Start: try straight away (allowed when the visitor already interacted with the site),
   // otherwise wait for the first touch.
