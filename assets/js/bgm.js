@@ -6,6 +6,8 @@
    - The playing position carries over between pages, so the song doesn't restart each time.
    - Pauses while the tab is hidden or the phone is locked. */
 (function () {
+  // Only one player: never run inside a page that is shown in the site frame.
+  try { if (window.top !== window.self && window.parent.__xmasShell) return; } catch (e) {}
   var me = document.currentScript && document.currentScript.src;
   var SRC = me ? me.replace(/js\/bgm\.js.*$/, 'audio/xmas-medley.mp3') : '/xmas2026/assets/audio/xmas-medley.mp3';
   var TARGET = 0.38;        // music level (0-1)
