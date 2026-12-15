@@ -1,0 +1,112 @@
+/**
+ * Make A Wish 2026 — Wish Wall feed (same Apps Script project as Code.gs)
+ *
+ *   GET .../exec?action=wall
+ *   → { ok: true, updatedAt, letters: [ { id, from, to, meta, house, unit, body } ] }
+ *   → { ok: false, code: 'NOT_OPEN' | 'ERROR' }
+ *
+ * Only rows where HR has filled the display column (WALL.DISPLAY_HEADER) are published.
+ * Blank cell = the letter stays off the wall. The text in that cell is what people read.
+ *
+ * Privacy: never returns Submission ID (it is the key for Mở khóa điều ước), email, phone,
+ * gift or reason. Fields are built only from the allow-listed columns below.
+ */
+
+var WALL = {
+  // Header of the column HR fills with the text to show (exact header text, case-insensitive).
+  DISPLAY_HEADER: 'Nội dung hiển thị',
+
+  // Optional: refuse the feed before this moment (Vietnam time). Blank = always on.
+  // The website has its own opening time in assets/js/config.js (wishWallOpenAt).
+  OPEN_AT: '',
+
+  // Seconds the whole feed is cached. New / edited display text shows up within this time.
+  CACHE_SECONDS: 300,
+
+  // Text shown on "to" for letters a person wrote to themselves.
+  SELF_LABEL: 'Chính mình'
+};
+
+function wallResponse_() {
+  try {
+    if (WALL.OPEN_AT && Date.now() < Date.parse(WALL.OPEN_AT)) return json_({ ok: false, code: 'NOT_OPEN' });
+    var cached = wallCacheGet_();
+    if (cached) return ContentService.createTextOutput(cached).setMimeType(ContentService.MimeType.JSON);
+    var body = JSON.stringify({ ok: true, updatedAt: new Date().toISOString(), letters: buildWall_() });
+    wallCachePut_(body);
+    return ContentService.createTextOutput(body).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    console.error(err);
+    return json_({ ok: false, code: 'ERROR' });
+  }
+}
+
+function buildWall_() {
+  var sheet = getSheet_();                       // Code.gs
+  var lastRow = sheet.getLastRow(), lastCol = sheet.getLastColumn();
+  if (lastRow < 2) return [];
+  var values = sheet.getRange(1, 1, lastRow, lastCol).getDisplayValues();
+  var headers = values[0];
+  var cols = mapColumns_(headers);               // Code.gs (uses FIELDS)
+
+  var want = WALL.DISPLAY_HEADER.trim().toLowerCase(), dCol = -1;
+  for (var i = 0; i < headers.length; i++) {
+    if (String(headers[i]).trim().toLowerCase() === want) { dCol = i; break; }
+  }
+  if (dCol < 0) throw new Error('Column "' + WALL.DISPLAY_HEADER + '" not found. Add it to the sheet or change WALL.DISPLAY_HEADER.');
+
+  var get = function (row, name) { return cols[name] == null ? '' : String(row[cols[name]] || '').trim(); };
+  var out = [];
+  for (var r = 1; r < values.length; r++) {
+    var row = values[r];
+    var text = String(row[dCol] || '').trim();
+    if (!text) continue;                         // not approved → not shown
+
+    var type = get(row, 'recipientType').toLowerCase();
+    var self = type.indexOf('bản thân') !== -1;
+    var senderWhere = get(row, 'senderDept') || get(row, 'senderStore') || get(row, 'senderLegacy');
+
+    out.push({
+      id: r + 1,                                 // sheet row number: stable, reveals nothing
+      from: get(row, 'senderName') || 'Một người đồng nghiệp',
+      to: self ? WALL.SELF_LABEL : (get(row, 'recipientName') || 'Một người đặc biệt'),
+      meta: self ? senderWhere : get(row, 'recipientTeam'),
+      house: get(row, 'house'),                  // ACFC / VFBS (sender) → filter chips
+      unit: get(row, 'unit'),                    // Office / Store (sender) → filter chips
+      body: text
+    });
+  }
+  return out;
+}
+
+/* CacheService keeps at most 100 KB per key, so the feed is stored in pieces. */
+function wallCachePut_(str) {
+  var cache = CacheService.getScriptCache(), size = 25000, parts = {}, n = Math.ceil(str.length / size);
+  for (var i = 0; i < n; i++) parts['wall:' + i] = str.substr(i * size, size);
+  parts['wall:n'] = String(n);
+  try { cache.putAll(parts, WALL.CACHE_SECONDS); } catch (e) { console.warn('wall cache skipped: ' + e); }
+}
+function wallCacheGet_() {
+  var cache = CacheService.getScriptCache(), n = Number(cache.get('wall:n') || 0);
+  if (!n) return null;
+  var keys = []; for (var i = 0; i < n; i++) keys.push('wall:' + i);
+  var got = cache.getAll(keys), s = '';
+  for (var j = 0; j < n; j++) { if (got[keys[j]] == null) return null; s += got[keys[j]]; }
+  return s;
+}
+
+// ---------- HELPERS (run from the editor) ----------
+
+/** Shows what the wall would publish right now (first 5 letters) and clears the cache. */
+function testWall() {
+  CacheService.getScriptCache().remove('wall:n');
+  var letters = buildWall_();
+  console.log(letters.length + ' letter(s) would be shown.');
+  console.log(JSON.stringify(letters.slice(0, 5), null, 2));
+}
+
+/** Run after editing many display cells if you want them on the wall immediately. */
+function clearWallCache() {
+  CacheService.getScriptCache().remove('wall:n');
+  console.log('Wall cache cleared.');
+}

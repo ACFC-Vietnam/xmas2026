@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Những lá thư điều ước · Make A Wish 2026 💌</title>
+  <script src="../assets/js/frame.js?v=20261215a"></script>
+  <meta name="description" content="Những lá thư điều ước và lời chúc Giáng Sinh nhà mình gửi nhau.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#89192D">
+  <meta name="referrer" content="no-referrer">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Những lá thư điều ước · Make A Wish 2026 💌">
+  <meta property="og:description" content="Cùng đọc những lá thư điều ước nhà mình gửi nhau mùa Giáng Sinh này nhé!">
+  <meta property="og:image" content="https://acfc-vietnam.github.io/xmas2026/assets/img/og-make-a-wish.png">
+  <meta property="og:url" content="https://acfc-vietnam.github.io/xmas2026/wish-wall/">
+
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💌</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Patrick+Hand&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="../assets/img/card-square.jpg">
+  <link rel="stylesheet" href="../assets/css/site.css?v=20261215a">
+  <link rel="stylesheet" href="../assets/css/wish-wall.css?v=20261215a">
+</head>
+<body class="ww-page">
+  <canvas id="snow" aria-hidden="true"></canvas>
+
+  <div class="ww" id="ww">
+    <div class="ww-main">
+      <header class="site-header">
+        <a class="brand" href="../home/?v=20261215a">
+          <span class="brand-mark" aria-hidden="true">🎄</span>
+          <span class="brand-text">ACFC & VFBS Xmas<small>2026</small></span>
+        </a>
+        <a class="back-link" href="../home/?v=20261215a">← Tất cả hoạt động</a>
+      </header>
+
+      <section class="ww-head">
+        <div class="ww-title">
+          <h1>Make A Wish 2026</h1>
+          <p>Những lá thư điều ước của nhà mình 🎄</p>
+        </div>
+        <div class="ww-tools" data-live hidden>
+          <span class="ww-count"><b id="ww-count">0</b> lá thư đang được treo</span>
+          <label class="ww-search"><span aria-hidden="true">🔍</span>
+            <input id="ww-q" type="search" placeholder="Tìm tên người gửi, người nhận…" autocomplete="off" aria-label="Tìm lá thư theo tên">
+          </label>
+        </div>
+      </section>
+
+      <div class="ww-chips" id="ww-chips" role="group" aria-label="Lọc lá thư" data-live hidden>
+        <button type="button" class="on" data-f="">Tất cả</button>
+        <button type="button" data-f="house:ACFC">ACFC</button>
+        <button type="button" data-f="house:VFBS">VFBS</button>
+        <button type="button" data-f="unit:Office">Office</button>
+        <button type="button" data-f="unit:Store">Store</button>
+      </div>
+
+      <!-- Mobile only: the random letter sits above the wall -->
+      <section class="ww-spot-m" id="ww-spot-m" data-live hidden>
+        <span class="ww-label">✨ Lá thư ngẫu nhiên</span>
+        <div class="ww-spot-m-row">
+          <div class="ww-spot-m-card" id="ww-spot-m-card"></div>
+          <div class="ww-spot-m-side">
+            <p>Mỗi 8 giây, một lá thư bất kỳ sẽ hiện ở đây.</p>
+            <button type="button" class="ww-btn" id="ww-spot-m-open">Mở lá thư này</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Before the opening time -->
+      <section class="ww-locked paper tape" id="ww-locked" hidden>
+        <h2>Sắp được treo lên rồi!</h2>
+        <p>Những lá thư điều ước sẽ được treo lên từ <b id="ww-open-label">00:00 18/12</b>. Hẹn gặp bạn nhé 🎄</p>
+        <div class="ww-cd" aria-live="off">
+          <div><b id="ww-cd-d">0</b><span>ngày</span></div>
+          <div><b id="ww-cd-h">00</b><span>giờ</span></div>
+          <div><b id="ww-cd-m">00</b><span>phút</span></div>
+          <div><b id="ww-cd-s">00</b><span>giây</span></div>
+        </div>
+      </section>
+
+      <p class="ww-state" id="ww-state" role="status"></p>
+      <div class="ww-wall" id="ww-wall" aria-label="Những lá thư điều ước"></div>
+    </div>
+
+    <!-- Desktop: random letter, or the letter you tapped -->
+    <aside class="ww-panel" id="ww-panel" data-live hidden>
+      <div class="ww-panel-in">
+        <span class="ww-label" id="ww-panel-label">✨ Lá thư ngẫu nhiên</span>
+        <div class="ww-panel-card" id="ww-panel-card"></div>
+        <div class="ww-panel-ctl" id="ww-ctl-random">
+          <span>Lá thư tiếp theo</span><span class="ww-bar"><i id="ww-bar"></i></span>
+          <button type="button" class="ww-btn ghost" data-act="shuffle">↻ Lá thư khác</button>
+        </div>
+        <div class="ww-panel-ctl" id="ww-ctl-sel" hidden>
+          <button type="button" class="ww-btn ghost" data-act="prev" aria-label="Lá thư trước">‹</button>
+          <button type="button" class="ww-btn ghost" data-act="next" aria-label="Lá thư sau">›</button>
+          <span class="ww-grow"></span>
+          <button type="button" class="ww-btn" data-act="random">✨ Về thư ngẫu nhiên</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Mobile: full letter -->
+  <div class="ww-overlay" id="ww-overlay" hidden>
+    <div class="ww-dim" data-act="close"></div>
+    <div class="ww-modal" role="dialog" aria-modal="true" aria-label="Lá thư điều ước">
+      <button type="button" class="ww-x" data-act="close" aria-label="Đóng">✕</button>
+      <div id="ww-modal-card"></div>
+      <div class="ww-modal-nav">
+        <button type="button" class="ww-btn ghost" data-act="prev">‹ Thư trước</button>
+        <span id="ww-pos">1 / 1</span>
+        <button type="button" class="ww-btn" data-act="next">Thư sau ›</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">ACFC & VFBS · HR Department · Xmas 2026</footer>
+
+  <script src="../assets/js/config.js?v=20261215a"></script>
+  <script src="../assets/js/analytics.js?v=20261215a"></script>
+  <script src="../assets/js/snow.js?v=20261215a"></script>
+  <script src="../assets/js/wish-wall.js?v=20261215a"></script>
+</body>
+</html>

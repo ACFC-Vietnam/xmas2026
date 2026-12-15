@@ -181,6 +181,19 @@ a.event-card:hover { transform: rotate(0deg) translateY(-6px); }
 .event-card.soon p { color: rgba(255, 251, 243, .72); }
 .event-card.soon .tag { background: rgba(255, 249, 239, .12); color: var(--gold-mid); }
 
+/* Make A Wish card: countdown to the deadline */
+.mw-cd { margin-top: 6px; padding: 10px 12px 12px; border-radius: 14px; background: rgba(246, 220, 147, .28); border: 1.5px dashed rgba(137, 25, 45, .3); }
+.mw-cd-label { display: block; font-size: 16px; color: var(--crimson); margin-bottom: 8px; }
+.mw-cd-boxes { display: flex; gap: 8px; }
+.mw-cd-boxes span { flex: 1; text-align: center; font-size: 13px; color: var(--ink-soft); background: #FFFDF8; border-radius: 10px; padding: 6px 2px 4px; box-shadow: inset 0 0 0 1.5px rgba(137, 25, 45, .22); }
+.mw-cd-boxes span:nth-child(odd) { transform: rotate(-1.5deg); }
+.mw-cd-boxes span:nth-child(even) { transform: rotate(1.2deg); }
+.mw-cd-boxes b { display: block; font: 26px/1 var(--hand); color: var(--crimson); margin-bottom: 2px; }
+.mw-cd.urgent { background: rgba(244, 181, 164, .38); border-color: rgba(167, 14, 41, .55); }
+.mw-cd.urgent .mw-cd-label { font-weight: 700; color: var(--cta-text); }
+.mw-cd.urgent b { color: var(--cta-text); animation: mw-pulse 1s ease-in-out infinite; }
+@keyframes mw-pulse { 50% { opacity: .55; } }
+
 .site-footer { text-align: center; padding: 26px 0 44px; font-size: 17px; opacity: .6; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 

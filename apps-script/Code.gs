@@ -8,6 +8,8 @@
  *                          recipientType, recipientName, recipientTeam, gift, reason, message } }
  *   → { ok: false, code: 'NOT_OPEN' | 'INVALID_KEY' | 'NOT_FOUND' | 'ERROR' }
  *
+ *   GET  .../exec?action=wall   → approved letters for the wish wall (see Wall.gs)
+ *
  * Privacy: only the fields in FIELDS are ever returned (allow-list). Email and phone are
  * never read into the response, whatever columns the sheet has.
  *
@@ -37,10 +39,10 @@ var FIELDS = {
   submittedAt:   'Submitted at',
   senderName:    'gọi bạn là gì',
   house:         'thuộc nhà nào',            // ACFC / VFBS
-  unit:          'thuộc khối nào',           // Office / Store
+  unit:          'khối',                     // Office / Store (header "Khối"; was "Bạn thuộc khối nào?")
   senderStore:   'tại cửa hàng nào',         // Store staff
   senderDept:    'tại phòng ban nào',        // Office staff
-  senderLegacy:  'Bạn đang làm việc ở team', // wishes sent before the 07/12 form update
+  senderLegacy:  'phòng ban/',               // HR's combined "Phòng ban/ Cửa hàng" column (covers early wishes)
   recipientType: 'dành điều ước này cho ai',
   recipientName: 'đó là ai',
   recipientTeam: 'ở team hay cửa hàng nào vậy',
@@ -53,6 +55,7 @@ var FIELDS = {
 
 // ---------- WEB APP ----------
 function doGet(e) {
+  if (e && e.parameter && e.parameter.action === 'wall') return wallResponse_();  // Wall.gs
   try {
     if (Date.now() < Date.parse(CONFIG.OPEN_AT)) return json_({ ok: false, code: 'NOT_OPEN' });
 
