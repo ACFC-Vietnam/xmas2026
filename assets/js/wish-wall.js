@@ -5,14 +5,14 @@
   'use strict';
   var cfg = window.XMAS_CONFIG || {};
   var OPEN_AT = Date.parse(cfg.wishWallOpenAt || '2026-12-18T00:00:00+07:00');
-  var SPOT_MS = 8000;
+  var SPOT_MS = 10000;   // random letter changes every 10 s (was 8 s)
   var $ = function (id) { return document.getElementById(id); };
   var ww = $('ww'), wallEl = $('ww-wall'), stateEl = $('ww-state');
 
   var all = [], view = [], filter = '', query = '';
   var sel = -1;          // index in view of the tapped letter (desktop panel / mobile overlay)
   var spot = -1;         // index in view of the random letter
-  var spotTimer = null, desk = null, geo = null, tiles = null, buildToken = 0;
+  var spotT = null, spotLeft = 0, spotAt = 0, hoverPause = false, pinPause = false, desk = null, geo = null, tiles = null, buildToken = 0;
 
   /* ---------- helpers ---------- */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -330,7 +330,7 @@
     if (!desk) { renderSpotMobile(); return; }
     var holder = $('ww-panel-card'), w = Number(ww.dataset.cardw) || 420;
     var showSel = sel >= 0 && sel < view.length, i = showSel ? sel : spot;
-    $('ww-panel-label').textContent = showSel ? '💌 Lá thư bạn chọn' : '✨ Lá thư ngẫu nhiên';
+    $('ww-panel-label').textContent = showSel ? '💌 Lá thư bạn chọn' : (paused() ? '⏸ Lá thư ngẫu nhiên · đang dừng' : '✨ Lá thư ngẫu nhiên');
     $('ww-ctl-random').hidden = showSel; $('ww-ctl-sel').hidden = !showSel;
     if (i < 0 || !view[i]) { holder.innerHTML = ''; return; }
     holder.innerHTML = fullCard(view[i], w);
@@ -363,19 +363,37 @@
     var n; do { n = Math.floor(Math.random() * view.length); } while (n === spot);
     spot = n;
   }
-  function stopSpot() { clearInterval(spotTimer); spotTimer = null; var b = $('ww-bar'); b.classList.remove('run'); }
+  // Timer with pause/resume: hovering (mouse) or pressing (finger) pauses it; a tap/click keeps it paused.
+  function bar() { return $('ww-bar'); }
+  function runBar(fresh) { var b = bar(); if (fresh) { b.classList.remove('run'); void b.offsetWidth; b.classList.add('run'); } b.style.animationPlayState = 'running'; }
+  function schedule() { clearTimeout(spotT); spotAt = Date.now(); spotT = setTimeout(advance, spotLeft); }
+  function advance() {
+    spotT = null;
+    if (document.hidden || !$('ww-overlay').hidden) { spotLeft = 1500; schedule(); return; }
+    nextSpot(); renderPanel(); spotLeft = SPOT_MS; runBar(true); schedule();
+  }
+  function paused() { return hoverPause || pinPause; }
+  function pauseSpot() {
+    if (spotT) { clearTimeout(spotT); spotT = null; spotLeft = Math.max(0, spotLeft - (Date.now() - spotAt)); }
+    bar().style.animationPlayState = 'paused'; pauseLabel();
+  }
+  function resumeSpot() {
+    pauseLabel();
+    if (spotT || paused() || (desk && sel >= 0) || view.length < 2) return;
+    runBar(false); schedule();
+  }
+  function pauseLabel() {
+    if (desk && sel < 0) $('ww-panel-label').textContent = paused() ? '⏸ Lá thư ngẫu nhiên · đang dừng' : '✨ Lá thư ngẫu nhiên';
+  }
+  function stopSpot() { clearTimeout(spotT); spotT = null; bar().classList.remove('run'); }
   function startSpot(fresh) {
-    stopSpot();
+    stopSpot(); pinPause = false;
     if (fresh || spot < 0 || spot >= view.length) nextSpot();
     renderPanel();
-    var restartBar = function () { var b = $('ww-bar'); b.classList.remove('run'); void b.offsetWidth; b.classList.add('run'); };
     if (desk && sel >= 0) return;
     if (view.length > 1) {
-      restartBar();
-      spotTimer = setInterval(function () {
-        if (document.hidden || !$('ww-overlay').hidden) return;
-        nextSpot(); renderPanel(); restartBar();
-      }, SPOT_MS);
+      spotLeft = SPOT_MS; runBar(true);
+      if (paused()) pauseSpot(); else schedule();
     }
   }
 
@@ -396,6 +414,17 @@
     var b = e.target.closest('.ww-card'); if (!b) return;
     pick(Number(b.dataset.i));
   });
+  var pc = $('ww-panel-card');
+  pc.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse' && desk && sel < 0) { hoverPause = true; pauseSpot(); } });
+  pc.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { hoverPause = false; resumeSpot(); } });
+  pc.addEventListener('click', function () {
+    if (!desk || sel >= 0) return;
+    pinPause = !pinPause;
+    if (pinPause) pauseSpot(); else resumeSpot();
+  });
+  var sm = $('ww-spot-m-card');
+  ['pointerdown'].forEach(function (t) { sm.addEventListener(t, function () { hoverPause = true; pauseSpot(); }); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) { sm.addEventListener(t, function () { if (hoverPause) { hoverPause = false; resumeSpot(); } }); });
   $('ww-spot-m-card').addEventListener('click', function () { if (spot >= 0) pick(spot); });
   $('ww-spot-m-open').addEventListener('click', function () { if (spot >= 0) pick(spot); });
   document.addEventListener('click', function (e) {

@@ -130,7 +130,8 @@
 .ww-grow { flex: 1; }
 .ww-bar { flex: 1; height: 5px; border-radius: 9px; background: rgba(251, 244, 214, .25); overflow: hidden; }
 .ww-bar i { display: block; height: 100%; width: 0; background: var(--gold-mid); }
-.ww-bar i.run { animation: ww-fill 8s linear forwards; }
+.ww-bar i.run { animation: ww-fill 10s linear forwards; }
+.ww:not(.desk) .ww-panel-card, .ww.desk .ww-panel-card { cursor: pointer; }
 @keyframes ww-fill { from { width: 0; } to { width: 100%; } }
 .lc-fade { animation: ww-in .45s ease; }
 @keyframes ww-in { from { opacity: 0; transform: translateY(6px) rotate(-.6deg); } to { opacity: 1; transform: none; } }
