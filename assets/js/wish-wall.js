@@ -33,6 +33,25 @@
     return '<div class="lc full lc-fade" style="width:' + Math.round(width) + 'px">' + names(l) +
       '<div class="sc"><div class="in">' + esc(l.body) + '</div></div><div class="more gone">Kéo để đọc tiếp ↓</div></div>';
   }
+  // Long names: shrink to fit one line (down to 72%), otherwise wrap to 2 lines (3+ lines → 60%).
+  function fitNames(root) {
+    var els = [].slice.call((root || document).querySelectorAll('.lc .nm'));
+    els.forEach(function (e) { e.classList.remove('wrap'); e.style.removeProperty('--k'); });
+    var ratio = els.map(function (e) { return e.clientWidth ? e.scrollWidth / e.clientWidth : 0; });
+    // Two wrapped lines must fit in the ~28-unit gap between the "from" and "to" lines.
+    var nf = els.map(function (e) { return parseFloat(getComputedStyle(e).getPropertyValue('--nf')) || 17; });
+    els.forEach(function (e, i) {
+      var r = ratio[i]; if (!(r > 1.01)) return;
+      var k = 0.98 / r;
+      if (k >= 0.72) e.style.setProperty('--k', k.toFixed(3));
+      else { e.style.setProperty('--k', Math.min(0.72, 10.8 / nf[i]).toFixed(3)); e.classList.add('wrap'); }
+    });
+    els.forEach(function (e, i) {
+      if (!e.classList.contains('wrap')) return;
+      var lh = parseFloat(getComputedStyle(e).lineHeight) || 1;
+      if (e.clientHeight > lh * 2.4) e.style.setProperty('--k', (7.4 / nf[i]).toFixed(3));
+    });
+  }
   function wireMore(root) {
     var sc = root.querySelector('.sc'), more = root.querySelector('.more');
     if (!sc || !more) return;
@@ -152,7 +171,8 @@
         var x = g.inL + g.slot * (col + 0.5), y = yOn(g, x) + g.hang, l = view[idx];
         var deg = (rot() * 4 - 2).toFixed(1);
         html += '<button type="button" class="ww-card' + (idx === sel ? ' sel' : '') + '" data-i="' + idx + '" style="left:' + (x - g.cw / 2).toFixed(1) + 'px;top:' + y.toFixed(1) + 'px;width:' + g.cw + 'px;transform:rotate(' + deg + 'deg)" aria-label="Lá thư từ ' + esc(l.from) + ' gửi ' + esc(l.to) + '">' + squareCard(l, g.thumb) + '</button>';
-        html += '<i class="ww-peg" style="left:' + x.toFixed(1) + 'px;top:' + (y - 22).toFixed(1) + 'px"></i>';
+        // peg grips the garland and only the striped border of the card
+        html += '<i class="ww-peg" style="left:' + x.toFixed(1) + 'px;top:' + (y - (g.thumb ? 24 : 29)).toFixed(1) + 'px;height:' + (g.thumb ? 30 : 38) + 'px"></i>';
       }
       html += '<img class="g" alt="" src="' + t.base + '" width="' + g.W + '" height="' + g.H + '">' +
         '<img class="g lit odd" alt="" src="' + t.odd + '" width="' + g.W + '" height="' + g.H + '">' +
@@ -160,6 +180,7 @@
     }
     wallEl.innerHTML = html;
     wallEl.classList.toggle('ended', rows > 0);
+    requestAnimationFrame(function () { fitNames(wallEl); });
   }
 
   /* ---------- garland tiles (drawn once per width; rows reuse them) ---------- */
@@ -313,11 +334,12 @@
     $('ww-ctl-random').hidden = showSel; $('ww-ctl-sel').hidden = !showSel;
     if (i < 0 || !view[i]) { holder.innerHTML = ''; return; }
     holder.innerHTML = fullCard(view[i], w);
-    wireMore(holder);
+    fitNames(holder); wireMore(holder);
   }
   function renderSpotMobile() {
     var holder = $('ww-spot-m-card');
     holder.innerHTML = spot >= 0 && view[spot] ? '<div class="lc-fade">' + squareCard(view[spot], true) + '</div>' : '';
+    fitNames(holder);
   }
   function markSel() {
     wallEl.querySelectorAll('.ww-card.sel').forEach(function (b) { b.classList.remove('sel'); });
@@ -365,7 +387,7 @@
     var w = Math.min(window.innerWidth - 40, (window.innerHeight - 170) * 297 / 420, 520);
     var holder = $('ww-modal-card');
     holder.innerHTML = fullCard(view[sel], w);
-    wireMore(holder);
+    fitNames(holder); wireMore(holder);
     $('ww-pos').textContent = (sel + 1) + ' / ' + view.length;
   }
 
@@ -415,5 +437,11 @@
   });
 
   /* ---------- start ---------- */
+  // Re-fit names once the handwriting font has loaded (widths change).
+  if (document.fonts) {
+    var refit = function () { fitNames(document); };
+    if (document.fonts.load) document.fonts.load('20px "Patrick Hand"', 'Chị Hạnh').then(refit, refit);
+    if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', refit);
+  }
   if (Date.now() < OPEN_AT) waitForOpening(); else load();
 })();
