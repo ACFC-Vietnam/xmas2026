@@ -69,9 +69,9 @@
       .then(function (r) { return r.json(); })
       .then(function (res) {
         if (!res || !res.ok) throw new Error(res && res.code || 'ERROR');
-        var rnd = rng(Math.floor(Date.now() / 3600e3));            // new order every hour
-        all = (res.letters || []).map(function (l) { l._k = fold(l.from + ' ' + l.to + ' ' + l.meta); l._r = rnd(); return l; })
-          .sort(function (a, b) { return a._r - b._r; });
+        // Fresh random order on every visit (Fisher–Yates), not the sheet order.
+        all = (res.letters || []).map(function (l) { l._k = fold(l.from + ' ' + l.to + ' ' + l.meta); return l; });
+        for (var i = all.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = all[i]; all[i] = all[j]; all[j] = t; }
         $('ww-count').textContent = all.length;
         if (!all.length) { setState('Những lá thư đầu tiên sắp được treo lên rồi, bạn quay lại sau nhé! 🎄'); return; }
         setState('');
