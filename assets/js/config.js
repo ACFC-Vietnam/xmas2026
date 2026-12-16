@@ -12,9 +12,10 @@ window.XMAS_CONFIG = {
   // Wish Status page opens. The Apps Script enforces the same date server-side.
   wishStatusOpenAt: '2026-12-18T00:00:00+07:00',
 
-  // Wish wall ("Những lá thư điều ước") opens. Only letters with text in the Sheet's
+  // Wish wall ("Bức tường ước nguyện") opens. Only letters with text in the Sheet's
   // "Nội dung hiển thị" column are shown, so it can open before every letter is reviewed.
-  wishWallOpenAt: '2026-12-18T00:00:00+07:00',
+  // Opened early on 16/12/2026.
+  wishWallOpenAt: '2026-12-16T00:00:00+07:00',
 
   // false = the form keeps its own paper background inside a letter frame (safe default).
   // Set to true ONLY after tally/make-a-wish.css is pasted into Tally's Custom CSS box,
