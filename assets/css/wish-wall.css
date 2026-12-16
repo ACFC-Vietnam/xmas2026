@@ -77,6 +77,22 @@
   font-size: calc(var(--bf) * var(--u)); line-height: calc(var(--p) * var(--u));
   display: -webkit-box; -webkit-line-clamp: var(--n); -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;
 }
+/* random letter on phones: square card whose letter scrolls inside the ruled area */
+.lc.sq.live .sc {
+  position: absolute; left: calc(32 * var(--u)); right: calc(22 * var(--u)); top: calc(78.766 * var(--u)); height: calc(var(--n) * var(--p) * var(--u));
+  overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; touch-action: pan-y;
+  background: repeating-linear-gradient(to bottom, transparent 0 calc(var(--p) * var(--u) - 1px), rgba(139, 138, 138, .75) calc(var(--p) * var(--u) - 1px) calc(var(--p) * var(--u)));
+  background-attachment: local;
+}
+.lc.sq.live .sc::-webkit-scrollbar { display: none; }
+.lc.sq.live .sc .in { padding: calc(var(--off) * var(--u)) calc(2 * var(--u)) calc(6 * var(--u)); font-size: calc(var(--bf) * var(--u)); line-height: calc(var(--p) * var(--u)); white-space: pre-line; overflow-wrap: anywhere; }
+.lc.sq.live .more {
+  position: absolute; left: calc(32 * var(--u)); right: calc(22 * var(--u)); top: calc((78.766 + var(--n) * var(--p) - 30) * var(--u)); height: calc(36 * var(--u));
+  pointer-events: none; display: flex; align-items: flex-end; justify-content: center; font-size: calc(17 * var(--u)); color: var(--cta-text);
+  background: linear-gradient(rgba(246, 240, 228, 0), rgba(246, 240, 228, .97) 60%); transition: opacity .25s ease;
+}
+.lc.sq.live .more.gone { opacity: 0; }
+
 /* card sizes on the wall: roomy (desktop) / thumbnail (phones) */
 .lc.sq { --nf: 17; --bf: 16.5; --p: 21.492; --n: 9; --off: 4.4; }
 .lc.sq.thumb { --nf: 21; --bf: 24; --p: 32; --n: 6; --off: 7.2; }

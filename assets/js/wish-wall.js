@@ -26,7 +26,9 @@
     return '<div class="nm fr">' + esc(l.from) + '</div><div class="nm to">' + esc(l.to) +
       (l.meta ? ' <small>· ' + esc(l.meta) + '</small>' : '') + '</div>';
   }
-  function squareCard(l, thumb) {
+  function squareCard(l, thumb, scroll) {
+    if (scroll) // random letter on phones: same card, but the whole letter scrolls inside it
+      return '<div class="lc sq live' + (thumb ? ' thumb' : '') + '">' + names(l) + '<div class="sc"><div class="in">' + esc(l.body) + '</div></div><div class="more gone">Kéo để đọc tiếp ↓</div></div>';
     return '<div class="lc sq' + (thumb ? ' thumb' : '') + '">' + names(l) + '<i class="ln"></i><div class="bd">' + esc(l.body).replace(/\s*\n\s*/g, ' ') + '</div></div>';
   }
   function fullCard(l, width) {
@@ -338,8 +340,8 @@
   }
   function renderSpotMobile() {
     var holder = $('ww-spot-m-card');
-    holder.innerHTML = spot >= 0 && view[spot] ? '<div class="lc-fade">' + squareCard(view[spot], true) + '</div>' : '';
-    fitNames(holder);
+    holder.innerHTML = spot >= 0 && view[spot] ? '<div class="lc-fade">' + squareCard(view[spot], true, true) + '</div>' : '';
+    fitNames(holder); wireMore(holder);
   }
   function markSel() {
     wallEl.querySelectorAll('.ww-card.sel').forEach(function (b) { b.classList.remove('sel'); });
@@ -372,7 +374,13 @@
     if (document.hidden || !$('ww-overlay').hidden) { spotLeft = 1500; schedule(); return; }
     nextSpot(); renderPanel(); spotLeft = SPOT_MS; runBar(true); schedule();
   }
-  function paused() { return hoverPause || pinPause; }
+  var readPause = false, readT = null;
+  function paused() { return hoverPause || pinPause || readPause; }
+  function reading() {   // called on scroll / touch inside the random letter
+    readPause = true; pauseSpot();
+    clearTimeout(readT);
+    readT = setTimeout(function () { readPause = false; resumeSpot(); }, 5000);
+  }
   function pauseSpot() {
     if (spotT) { clearTimeout(spotT); spotT = null; spotLeft = Math.max(0, spotLeft - (Date.now() - spotAt)); }
     bar().style.animationPlayState = 'paused'; pauseLabel();
@@ -387,7 +395,7 @@
   }
   function stopSpot() { clearTimeout(spotT); spotT = null; bar().classList.remove('run'); }
   function startSpot(fresh) {
-    stopSpot(); pinPause = false;
+    stopSpot(); pinPause = false; readPause = false; clearTimeout(readT);
     if (fresh || spot < 0 || spot >= view.length) nextSpot();
     renderPanel();
     if (desk && sel >= 0) return;
@@ -422,9 +430,10 @@
     pinPause = !pinPause;
     if (pinPause) pauseSpot(); else resumeSpot();
   });
+  pc.addEventListener('scroll', function () { if (desk && sel < 0) reading(); }, true);   // touch laptops / trackpads
   var sm = $('ww-spot-m-card');
-  ['pointerdown'].forEach(function (t) { sm.addEventListener(t, function () { hoverPause = true; pauseSpot(); }); });
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) { sm.addEventListener(t, function () { if (hoverPause) { hoverPause = false; resumeSpot(); } }); });
+  sm.addEventListener('pointerdown', reading);
+  sm.addEventListener('scroll', reading, true);
   $('ww-spot-m-card').addEventListener('click', function () { if (spot >= 0) pick(spot); });
   $('ww-spot-m-open').addEventListener('click', function () { if (spot >= 0) pick(spot); });
   document.addEventListener('click', function (e) {
