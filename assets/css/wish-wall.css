@@ -15,7 +15,9 @@
 }
 .ww-title p { margin: 6px 0 0; font-size: 20px; color: var(--cream); opacity: .92; }
 .ww-tools { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
-.ww-count { font-size: 17px; color: var(--gold-light); }
+.ww-count { display: none !important; } /* letter count hidden on request (16/12) */
+#ww-pos { visibility: hidden; }
+.ww-count-old { font-size: 17px; color: var(--gold-light); }
 .ww-count b { font-family: var(--display); font-size: 22px; color: var(--gold); }
 .ww-search {
   display: flex; align-items: center; gap: 8px; min-width: 260px;
@@ -166,7 +168,7 @@ body.ww-noscroll { overflow: hidden; }
 .ww.desk ~ .site-footer { display: none; }
 
 @media (max-width: 1023px) {
-  .ww-tools { align-items: stretch; width: 100%; flex-direction: row; justify-content: space-between; }
+  .ww-tools { align-items: stretch; width: 100%; flex-direction: row; justify-content: flex-end; }
   .ww-search { min-width: 0; flex: 1; max-width: 300px; }
   .ww-wall { margin-left: -16px; margin-right: -16px; }
 }
