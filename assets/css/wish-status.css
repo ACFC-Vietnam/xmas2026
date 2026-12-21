@@ -59,6 +59,36 @@
   transform: rotate(-1.5deg);
 }
 .status-pill::before { content: "🔑"; }
+
+/* Santa's reply (status) */
+.santa-reply {
+  position: relative; display: flex; align-items: center; gap: 16px;
+  margin: 14px 0 4px; padding: 16px 20px 16px 16px;
+  background: #FFF4E2; border: 2px dashed rgba(137, 25, 45, .38); border-radius: 20px 14px 22px 16px / 16px 22px 14px 20px;
+  transform: rotate(-.6deg);
+}
+.santa-reply[data-joy] {
+  background: linear-gradient(135deg, var(--gold-light), var(--gold-mid) 60%, #F2CF79);
+  border: 2px solid var(--gold-deep); box-shadow: 0 0 0 4px rgba(246, 220, 147, .35), 3px 4px 0 rgba(59, 42, 32, .25);
+}
+.santa-reply[data-joy]::before, .santa-reply[data-joy]::after {
+  content: "✨"; position: absolute; font-size: 22px; animation: sr-twinkle 1.8s ease-in-out infinite;
+}
+.santa-reply[data-joy]::before { top: -14px; right: 18px; }
+.santa-reply[data-joy]::after { bottom: -12px; right: 70px; font-size: 16px; animation-delay: .9s; }
+.sr-icon { flex: none; font-size: 46px; line-height: 1; animation: sr-pop .7s cubic-bezier(.3, 1.6, .5, 1) .35s both; }
+.sr-body { min-width: 0; }
+.sr-label { display: block; font-size: 15px; letter-spacing: .3px; color: var(--ink-soft); }
+.santa-reply[data-joy] .sr-label { color: #7a5a1c; }
+.sr-text { margin: 2px 0 0 !important; font-family: var(--hand); font-size: 25px !important; line-height: 1.32 !important; color: var(--cta-text) !important; }
+.santa-reply[data-kind="waiting"] .sr-text { color: var(--ink-soft) !important; }
+@keyframes sr-pop { from { transform: scale(.2) rotate(-25deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes sr-twinkle { 0%, 100% { opacity: .25; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.15); } }
+@media (max-width: 560px) {
+  .santa-reply { gap: 12px; padding: 14px 14px 14px 12px; }
+  .sr-icon { font-size: 38px; }
+  .sr-text { font-size: 21px !important; }
+}
 .letter-date { font-size: 17px; color: var(--ink-soft); }
 .status-note { margin: 14px 0 0; color: var(--ink-soft); font-size: 19px; line-height: 1.5; }
 .greeting { font-family: var(--hand); font-size: 36px; color: var(--red); margin: 26px 0 6px; line-height: 1.2; transform: rotate(-1deg); transform-origin: left center; }

@@ -60,12 +60,34 @@
       .then(function () { btn.disabled = false; btn.textContent = 'Mở thư ✉️'; });
   });
 
+  // Santa's reply: the sentence HR picks in "Trạng thái" → icon + tone (matched loosely, accents ignored).
+  var REPLIES = [
+    { has: 'dang chuan bi',    kind: 'granted',  icon: '🎁', joy: true },  // Ông già Noel đang chuẩn bị điều ước của bạn nhé
+    { has: 'bat ngo',          kind: 'surprise', icon: '🎀', joy: true },  // Ông già Noel sẽ có một bất ngờ đó
+    { has: 'co het suc',       kind: 'partial',  icon: '🎄', joy: true },  // Ông già Noel sẽ cố hết sức cho bạn nhé
+    { has: 'hon tat ca',       kind: 'blessing', icon: '💌' },             // Hơn tất cả, ông già Noel cũng chúc cho điều ước…
+    { has: 'dip khac',         kind: 'later',    icon: '⭐' },             // Tiếc quá, ông già Noel hẹn … vào dịp khác nhé
+    { has: 'kho qua',          kind: 'hard',     icon: '🦌' },             // Điều ước của bạn khó quá, …
+    { has: 'giang sinh vui ve', kind: 'merry',   icon: '🎅' }              // Ông già Noel chúc bạn Giáng Sinh vui vẻ
+  ];
+  function fold(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase(); }
+  function replyKind(status) {
+    var f = fold(status);
+    if (!f.trim()) return { kind: 'waiting', icon: '⏳' };
+    for (var i = 0; i < REPLIES.length; i++) if (f.indexOf(REPLIES[i].has) !== -1) return REPLIES[i];
+    return { kind: 'other', icon: '✉️' };
+  }
+
   function text(id, value) { $(id).textContent = value || ''; }
   function row(id, value) { $(id).hidden = !value; }
 
   function render(w) {
     w = w || {};
+    var st = replyKind(w.status);
     text('r-status', w.status || 'Đang chờ cập nhật');
+    $('r-icon').textContent = st.icon;
+    $('r-reply').setAttribute('data-kind', st.kind);
+    if (st.joy) $('r-reply').setAttribute('data-joy', ''); else $('r-reply').removeAttribute('data-joy');
     // HR uses "Ghi chú" for internal notes: never show it to employees.
     text('r-status-note', ''); $('r-status-note').hidden = true;
     text('r-date', w.submittedAt ? 'Gửi lúc ' + w.submittedAt : '');

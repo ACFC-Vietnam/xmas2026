@@ -50,7 +50,9 @@ var FIELDS = {
   reason:        'Vì sao bạn chọn',
   message:       'lời chúc',
   status:        'Trạng thái',   // add this column yourself (HR fills it in)
-  statusNote:    'Ghi chú'       // optional column: short message shown under the status
+  // Optional public note under the status. NOT "Ghi chú": HR keeps internal notes there (21/12).
+  // Only a column with this exact header is ever shown to employees.
+  statusNote:    'Lời nhắn từ ông già Noel'
 };
 
 // ---------- WEB APP ----------
