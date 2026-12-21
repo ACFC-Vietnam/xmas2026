@@ -66,7 +66,8 @@
   function render(w) {
     w = w || {};
     text('r-status', w.status || 'Đang chờ cập nhật');
-    text('r-status-note', w.statusNote); $('r-status-note').hidden = !w.statusNote;
+    // HR uses "Ghi chú" for internal notes: never show it to employees.
+    text('r-status-note', ''); $('r-status-note').hidden = true;
     text('r-date', w.submittedAt ? 'Gửi lúc ' + w.submittedAt : '');
 
     var self = /bản thân/i.test(w.recipientType || '') || !w.recipientName;
