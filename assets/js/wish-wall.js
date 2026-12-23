@@ -89,12 +89,12 @@
 
   // Highlighted letters first, then everything else in the visit's random order.
   // Highlight order follows three repeating patterns at once, in priority order:
-  //   Rule 1: South, South, North   Rule 2: ACFC, ACFC, VFBS   Rule 3: Office, Store
+  //   Rule 1: South, South, South, North   Rule 2: ACFC, ACFC, VFBS   Rule 3: Office, Store
   // Each slot takes the remaining letter that matches the most rules (Rule 1 counts most,
   // then 2, then 3); ties keep the visit's random order. When a group runs out, the
   // closest match fills the slot, so nothing is ever skipped.
   var RULES = [
-    { key: 'region', weight: 4, pattern: ['South', 'South', 'North'] },
+    { key: 'region', weight: 4, pattern: ['South', 'South', 'South', 'North'] },
     { key: 'house',  weight: 2, pattern: ['ACFC', 'ACFC', 'VFBS'] },
     { key: 'unit',   weight: 1, pattern: ['Office', 'Store'] }
   ];

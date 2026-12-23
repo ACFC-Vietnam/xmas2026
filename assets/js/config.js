@@ -19,7 +19,7 @@ window.XMAS_CONFIG = {
   wishWallOpenAt: '2026-12-16T00:00:00+07:00',
 
   // From this moment, letters ticked in the Sheet's "Highlight" column lead the wall and the
-  // random-letter panel. Order: 2 South → 1 North, 2 ACFC → 1 VFBS, 1 Office → 1 Store (all repeating;
+  // random-letter panel. Order: 3 South → 1 North, 2 ACFC → 1 VFBS, 1 Office → 1 Store (all repeating;
   // see RULES in assets/js/wish-wall.js).
   wallHighlightFrom: '2026-12-23T14:30:00+07:00',
 
