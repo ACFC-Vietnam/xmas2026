@@ -20,7 +20,7 @@
 var CONFIG = {
   // Leave blank if this script is bound to the responses spreadsheet (Extensions → Apps Script).
   // Otherwise paste the spreadsheet ID from its URL.
-  SPREADSHEET_ID: '',
+  SPREADSHEET_ID: '1nzILCeuPCfiJKc52CdyLdLMvhZuRZbJ5B1GIdySPdcs',
 
   // Tab name Tally writes to. Blank = auto-detect the tab with a "Submission ID" column.
   SHEET_NAME: '',
