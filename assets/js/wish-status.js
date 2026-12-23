@@ -61,22 +61,47 @@
       .then(function () { btn.disabled = false; btn.textContent = 'Mở thư ✉️'; });
   });
 
-  // Santa's reply: the sentence HR picks in "Trạng thái" → icon + tone (matched loosely, accents ignored).
-  var REPLIES = [
-    { has: 'dang chuan bi',    kind: 'granted',  icon: '🎁', joy: true },  // Ông già Noel đang chuẩn bị điều ước của bạn nhé
-    { has: 'bat ngo',          kind: 'surprise', icon: '🎀', joy: true },  // Ông già Noel sẽ có một bất ngờ đó
-    { has: 'co het suc',       kind: 'partial',  icon: '🎄', joy: true },  // Ông già Noel sẽ cố hết sức cho bạn nhé
-    { has: 'hon tat ca',       kind: 'blessing', icon: '💌' },             // Hơn tất cả, ông già Noel cũng chúc cho điều ước…
-    { has: 'dip khac',         kind: 'later',    icon: '⭐' },             // Tiếc quá, ông già Noel hẹn … vào dịp khác nhé
-    { has: 'kho qua',          kind: 'hard',     icon: '🦌' },             // Điều ước của bạn khó quá, …
-    { has: 'giang sinh vui ve', kind: 'merry',   icon: '🎅' }              // Ông già Noel chúc bạn Giáng Sinh vui vẻ
+  // Santa's reply (23/12, wording from management): 4 groups × 4 sentences, one picked at random
+  // on every unlock. The group comes from HR's "Category" column; if it is blank, from "Trạng thái".
+  var GROUPS = {
+    1: { icon: '🎁', joy: true, lines: [   // Điều ước được thực hiện hoàn toàn
+      'Điều ước của bạn đã thành hiện thực! Chúc bạn một mùa Giáng sinh thật hạnh phúc! ❤️',
+      'Một chút phép màu Giáng sinh dành riêng cho bạn!',
+      'ACFC rất vui khi được cùng bạn biến điều ước thành hiện thực!',
+      'Hy vọng món quà nhỏ sẽ mang đến niềm vui thật lớn cho bạn!'] },
+    2: { icon: '🎀', joy: true, lines: [   // Điều ước khó thực hiện, thay thế bằng món quà khác
+      'Điều ước của bạn hơi khó với ông già Noel, nhưng hy vọng món quà nhỏ này vẫn khiến bạn vui!',
+      'Chưa thể thực hiện đúng điều ước, nhưng ông già Noel đã chuẩn bị một bất ngờ dành riêng cho bạn!',
+      'Một món quà nhỏ thay cho điều ước lớn, mong bạn vẫn cảm nhận được phép màu Giáng sinh!',
+      'Điều ước chưa trọn vẹn, nhưng niềm vui thì vẫn phải có nhé!'] },
+    3: { icon: '💌', lines: [              // Điều ước chỉ là lời chúc
+      'Cảm ơn bạn đã gửi gắm lời chúc thật dễ thương. Chúc điều ước của bạn sớm thành hiện thực!',
+      'Cảm ơn bạn đã cùng ACFC lan tỏa những điều ước yêu thương. Chúc bạn luôn hạnh phúc!',
+      'Lời chúc của bạn đã làm mùa Giáng sinh thêm ý nghĩa. Mong những điều tốt đẹp nhất sẽ đến với bạn!',
+      'Cảm ơn bạn đã tham gia Make A Wish. Hy vọng một ngày nào đó, điều ước của bạn sẽ thành hiện thực!'] },
+    4: { icon: '⭐', lines: [              // Điều ước vượt quá khả năng của ông già Noel năm nay
+      'Điều ước này hơi vượt quá phép màu của ông già Noel năm nay. Hẹn bạn mùa Giáng sinh tiếp theo nhé!',
+      'Ông già Noel đã cố gắng hết sức nhưng vẫn chưa thể thực hiện điều ước này. Hẹn bạn mùa sau với nhiều phép màu hơn!',
+      'Điều ước lớn cần thêm chút thời gian. Hẹn bạn mùa Giáng sinh năm sau nhé!',
+      'Năm nay chưa thể biến điều ước thành hiện thực, nhưng hy vọng phép màu sẽ đến với bạn vào mùa Giáng sinh tiếp theo!'] }
+  };
+  // HR Category → group (by meaning: Category 2 = well-wishes, Category 3 = partly granted).
+  var CATEGORY_TO_GROUP = { 1: 1, 2: 3, 3: 2, 4: 4 };
+  // Fallback when Category is blank: the old status sentences (accent-insensitive key phrase).
+  var STATUS_TO_GROUP = [
+    ['dang chuan bi', 1], ['bat ngo', 2], ['co het suc', 2],
+    ['hon tat ca', 3], ['giang sinh vui ve', 3], ['dip khac', 4], ['kho qua', 4]
   ];
   function fold(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase(); }
-  function replyKind(status) {
-    var f = fold(status);
-    if (!f.trim()) return { kind: 'waiting', icon: '⏳' };
-    for (var i = 0; i < REPLIES.length; i++) if (f.indexOf(REPLIES[i].has) !== -1) return REPLIES[i];
-    return { kind: 'other', icon: '✉️' };
+  function replyKind(status, category) {
+    var g = CATEGORY_TO_GROUP[String(category || '').trim()];
+    if (!g) {
+      var f = fold(status);
+      for (var i = 0; i < STATUS_TO_GROUP.length && !g; i++) if (f.indexOf(STATUS_TO_GROUP[i][0]) !== -1) g = STATUS_TO_GROUP[i][1];
+    }
+    if (!g) return String(status || '').trim() ? { kind: 'other', icon: '✉️', text: status } : { kind: 'waiting', icon: '⏳', text: 'Đang chờ cập nhật' };
+    var G = GROUPS[g];
+    return { kind: 'g' + g, icon: G.icon, joy: G.joy, text: G.lines[Math.floor(Math.random() * G.lines.length)] };
   }
 
   function text(id, value) { $(id).textContent = value || ''; }
@@ -84,8 +109,8 @@
 
   function render(w) {
     w = w || {};
-    var st = replyKind(w.status);
-    text('r-status', w.status || 'Đang chờ cập nhật');
+    var st = replyKind(w.status, w.category);
+    text('r-status', st.text);
     $('r-icon').textContent = st.icon;
     $('r-reply').setAttribute('data-kind', st.kind);
     if (st.joy) $('r-reply').setAttribute('data-joy', ''); else $('r-reply').removeAttribute('data-joy');

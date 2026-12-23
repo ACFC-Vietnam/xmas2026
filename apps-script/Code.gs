@@ -50,6 +50,7 @@ var FIELDS = {
   reason:        'Vì sao bạn chọn',
   message:       'lời chúc',
   status:        'Trạng thái',   // add this column yourself (HR fills it in)
+  category:      'category',      // HR's Category 1–4 → reply group on the page (see wish-status.js)
   // Optional public note under the status. NOT "Ghi chú": HR keeps internal notes there (21/12).
   // Only a column with this exact header is ever shown to employees.
   statusNote:    'Lời nhắn từ ông già Noel'
