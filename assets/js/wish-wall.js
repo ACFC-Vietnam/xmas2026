@@ -87,24 +87,32 @@
   var baseOrder = {};   // id → position in this visit's shuffle (kept across refreshes)
   function hlActive() { return Date.now() >= HL_FROM; }
 
-  // Highlighted letters first: 2 South → 1 North → repeat (one region runs out → the other continues),
-  // highlighted letters without a region next, then everything else in the visit's random order.
+  // Highlighted letters first, then everything else in the visit's random order.
+  // Highlight order follows three repeating patterns at once, in priority order:
+  //   Rule 1: South, South, North   Rule 2: ACFC, ACFC, VFBS   Rule 3: Office, Store
+  // Each slot takes the remaining letter that matches the most rules (Rule 1 counts most,
+  // then 2, then 3); ties keep the visit's random order. When a group runs out, the
+  // closest match fills the slot, so nothing is ever skipped.
+  var RULES = [
+    { key: 'region', weight: 4, pattern: ['South', 'South', 'North'] },
+    { key: 'house',  weight: 2, pattern: ['ACFC', 'ACFC', 'VFBS'] },
+    { key: 'unit',   weight: 1, pattern: ['Office', 'Store'] }
+  ];
   function arrange(list) {
     list.forEach(function (l) { l._hl = false; });
     if (!hlActive()) return list;
-    var S = [], N = [], U = [], rest = [];
-    list.forEach(function (l) {
-      if (!l.hl) rest.push(l);
-      else if (l.region === 'South') S.push(l);
-      else if (l.region === 'North') N.push(l);
-      else U.push(l);
-    });
-    var out = [], i = 0;
-    while (S.length || N.length) {
-      var wantSouth = i++ % 3 !== 2;
-      out.push((wantSouth ? (S.length ? S : N) : (N.length ? N : S)).shift());
+    var pool = list.filter(function (l) { return l.hl; }), rest = list.filter(function (l) { return !l.hl; });
+    var norm = function (v) { return String(v || '').trim().toLowerCase(); };
+    var out = [];
+    for (var slot = 0; pool.length; slot++) {
+      var best = 0, bestScore = -1;
+      for (var i = 0; i < pool.length; i++) {
+        var sc = 0;
+        RULES.forEach(function (r) { if (norm(pool[i][r.key]) === norm(r.pattern[slot % r.pattern.length])) sc += r.weight; });
+        if (sc > bestScore) { bestScore = sc; best = i; if (sc === 7) break; }
+      }
+      out.push(pool.splice(best, 1)[0]);
     }
-    out = out.concat(U);
     out.forEach(function (l) { l._hl = true; });
     return out.concat(rest);
   }
