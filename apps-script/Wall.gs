@@ -30,7 +30,8 @@ var WALL = {
   // (website orders them 2 South → 1 North, from wallHighlightFrom in assets/js/config.js).
   HIGHLIGHT_HEADER: 'Highlight',
 
-  // Region per wish comes from this tab: wish code (= Submission ID) in REGION_KEY_COLUMN,
+  // Region per wish: the responses sheet's own "Region" column (North / South) first.
+  // Blank there → fallback tab: wish code (= Submission ID) in REGION_KEY_COLUMN,
   // "South" / "North" under the header REGION_HEADER (searched in the first 6 rows).
   REGION_SHEET: 'Total ACFC + VFBS',
   REGION_HEADER: 'Region',
@@ -48,9 +49,13 @@ function regionMap_(ss) {
   for (r = hRow + 1; r < v.length; r++) {
     var code = String(v[r][WALL.REGION_KEY_COLUMN - 1] || '').trim(), reg = String(v[r][rCol] || '').trim().toLowerCase();
     if (!code || !reg) continue;
-    map[code] = /south|nam/.test(reg) ? 'South' : (/north|bắc|bac/.test(reg) ? 'North' : '');
+    map[code] = normRegion_(reg);
   }
   return map;
+}
+function normRegion_(v) {
+  v = String(v || '').trim().toLowerCase();
+  return /south|nam/.test(v) ? 'South' : (/north|bắc|bac/.test(v) ? 'North' : '');
 }
 
 function wallResponse_() {
@@ -83,6 +88,8 @@ function buildWall_() {
 
   var hCol = -1, wantH = WALL.HIGHLIGHT_HEADER.trim().toLowerCase();
   for (var h = 0; h < headers.length; h++) if (String(headers[h]).trim().toLowerCase() === wantH) { hCol = h; break; }
+  var rCol = -1, wantR = WALL.REGION_HEADER.trim().toLowerCase();
+  for (var q = 0; q < headers.length; q++) if (String(headers[q]).trim().toLowerCase() === wantR) { rCol = q; break; }
   var regions = hCol >= 0 ? regionMap_(sheet.getParent()) : {};
 
   var get = function (row, name) { return cols[name] == null ? '' : String(row[cols[name]] || '').trim(); };
@@ -105,7 +112,7 @@ function buildWall_() {
       unit: get(row, 'unit'),                    // Office / Store (sender) → filter chips
       body: text,
       hl: hCol >= 0 && String(row[hCol]).trim().toUpperCase() === 'TRUE',   // Highlight ticked
-      region: regions[get(row, 'key')] || ''                                // South / North / ''
+      region: (rCol >= 0 && normRegion_(row[rCol])) || regions[get(row, 'key')] || ''   // South / North / ''
     });
   }
   return out;
