@@ -13,6 +13,9 @@
  */
 
 var WALL = {
+  // Responses spreadsheet. Blank = the Sheet this script is attached to (Extensions → Apps Script).
+  SPREADSHEET_ID: '1nzILCeuPCfiJKc52CdyLdLMvhZuRZbJ5B1GIdySPdcs',
+
   // Header of the column HR fills with the text to show (exact header text, case-insensitive).
   DISPLAY_HEADER: 'Nội dung hiển thị',
 
@@ -58,9 +61,44 @@ function normRegion_(v) {
   return /south|nam/.test(v) ? 'South' : (/north|bắc|bac/.test(v) ? 'North' : '');
 }
 
+
+// ---------- Standalone helpers (Wall.gs does not depend on anything in Code.gs) ----------
+var WALL_FIELDS = {
+  key:           'submission id',
+  senderName:    'gọi bạn là gì',
+  house:         'thuộc nhà nào',
+  unit:          'khối',
+  senderStore:   'tại cửa hàng nào',
+  senderDept:    'tại phòng ban nào',
+  senderLegacy:  'phòng ban/',
+  recipientType: 'dành điều ước này cho ai',
+  recipientName: 'đó là ai',
+  recipientTeam: 'ở team hay cửa hàng nào vậy'
+};
+function wallColumns_(headers) {
+  var cols = {}, lower = headers.map(function (h) { return String(h).toLowerCase(); });
+  Object.keys(WALL_FIELDS).forEach(function (name) {
+    for (var i = 0; i < lower.length; i++) if (lower[i].indexOf(WALL_FIELDS[name]) !== -1) { cols[name] = i; break; }
+  });
+  return cols;
+}
+function wallSheet_() {
+  var id = WALL.SPREADSHEET_ID || (typeof CONFIG !== 'undefined' && CONFIG.SPREADSHEET_ID) || '';
+  var ss = id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss) throw new Error('No spreadsheet: fill WALL.SPREADSHEET_ID in Wall.gs');
+  var tabs = ss.getSheets();
+  for (var i = 0; i < tabs.length; i++) {
+    var lc = tabs[i].getLastColumn(); if (lc < 1) continue;
+    var h = tabs[i].getRange(1, 1, 1, lc).getDisplayValues()[0];
+    if (h.some(function (x) { return String(x).toLowerCase().indexOf('submission id') !== -1; })) return tabs[i];
+  }
+  throw new Error('No tab with a "Submission ID" column found.');
+}
+function wallJson_(obj) { return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON); }
+
 function wallResponse_() {
   try {
-    if (WALL.OPEN_AT && Date.now() < Date.parse(WALL.OPEN_AT)) return json_({ ok: false, code: 'NOT_OPEN' });
+    if (WALL.OPEN_AT && Date.now() < Date.parse(WALL.OPEN_AT)) return wallJson_({ ok: false, code: 'NOT_OPEN' });
     var cached = wallCacheGet_();
     if (cached) return ContentService.createTextOutput(cached).setMimeType(ContentService.MimeType.JSON);
     var body = JSON.stringify({ ok: true, updatedAt: new Date().toISOString(), letters: buildWall_() });
@@ -68,17 +106,17 @@ function wallResponse_() {
     return ContentService.createTextOutput(body).setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
     console.error(err);
-    return json_({ ok: false, code: 'ERROR' });
+    return wallJson_({ ok: false, code: 'ERROR' });
   }
 }
 
 function buildWall_() {
-  var sheet = getSheet_();                       // Code.gs
+  var sheet = wallSheet_();
   var lastRow = sheet.getLastRow(), lastCol = sheet.getLastColumn();
   if (lastRow < 2) return [];
   var values = sheet.getRange(1, 1, lastRow, lastCol).getDisplayValues();
   var headers = values[0];
-  var cols = mapColumns_(headers);               // Code.gs (uses FIELDS)
+  var cols = wallColumns_(headers);
 
   var want = WALL.DISPLAY_HEADER.trim().toLowerCase(), dCol = -1;
   for (var i = 0; i < headers.length; i++) {
