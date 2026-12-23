@@ -18,6 +18,10 @@ window.XMAS_CONFIG = {
   // Opened early on 16/12/2026.
   wishWallOpenAt: '2026-12-16T00:00:00+07:00',
 
+  // From this moment, letters ticked in the Sheet's "Highlight" column lead the wall and the
+  // random-letter panel, in the order 2 South → 1 North → repeat.
+  wallHighlightFrom: '2026-12-23T14:30:00+07:00',
+
   // false = the form keeps its own paper background inside a letter frame (safe default).
   // Set to true ONLY after tally/make-a-wish.css is pasted into Tally's Custom CSS box,
   // so the envelope/letter cards float directly on the snowy scene.

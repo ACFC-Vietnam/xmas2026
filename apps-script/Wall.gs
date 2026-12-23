@@ -24,8 +24,34 @@ var WALL = {
   CACHE_SECONDS: 300,
 
   // Text shown on "to" for letters a person wrote to themselves.
-  SELF_LABEL: 'Chính mình'
+  SELF_LABEL: 'Chính mình',
+
+  // Highlight (23/12): checkbox column; ticked letters are shown first on the wall
+  // (website orders them 2 South → 1 North, from wallHighlightFrom in assets/js/config.js).
+  HIGHLIGHT_HEADER: 'Highlight',
+
+  // Region per wish comes from this tab: wish code (= Submission ID) in REGION_KEY_COLUMN,
+  // "South" / "North" under the header REGION_HEADER (searched in the first 6 rows).
+  REGION_SHEET: 'Total ACFC + VFBS',
+  REGION_HEADER: 'Region',
+  REGION_KEY_COLUMN: 1
 };
+
+function regionMap_(ss) {
+  var map = {}, sh = ss.getSheetByName(WALL.REGION_SHEET);
+  if (!sh || sh.getLastRow() < 2) return map;
+  var v = sh.getRange(1, 1, sh.getLastRow(), Math.min(sh.getLastColumn(), 40)).getDisplayValues();
+  var rCol = -1, hRow = -1, want = WALL.REGION_HEADER.trim().toLowerCase();
+  for (var r = 0; r < Math.min(6, v.length) && rCol < 0; r++)
+    for (var c = 0; c < v[r].length; c++) if (String(v[r][c]).trim().toLowerCase() === want) { rCol = c; hRow = r; break; }
+  if (rCol < 0) return map;
+  for (r = hRow + 1; r < v.length; r++) {
+    var code = String(v[r][WALL.REGION_KEY_COLUMN - 1] || '').trim(), reg = String(v[r][rCol] || '').trim().toLowerCase();
+    if (!code || !reg) continue;
+    map[code] = /south|nam/.test(reg) ? 'South' : (/north|bắc|bac/.test(reg) ? 'North' : '');
+  }
+  return map;
+}
 
 function wallResponse_() {
   try {
@@ -55,6 +81,10 @@ function buildWall_() {
   }
   if (dCol < 0) throw new Error('Column "' + WALL.DISPLAY_HEADER + '" not found. Add it to the sheet or change WALL.DISPLAY_HEADER.');
 
+  var hCol = -1, wantH = WALL.HIGHLIGHT_HEADER.trim().toLowerCase();
+  for (var h = 0; h < headers.length; h++) if (String(headers[h]).trim().toLowerCase() === wantH) { hCol = h; break; }
+  var regions = hCol >= 0 ? regionMap_(sheet.getParent()) : {};
+
   var get = function (row, name) { return cols[name] == null ? '' : String(row[cols[name]] || '').trim(); };
   var out = [];
   for (var r = 1; r < values.length; r++) {
@@ -73,7 +103,9 @@ function buildWall_() {
       meta: self ? senderWhere : get(row, 'recipientTeam'),
       house: get(row, 'house'),                  // ACFC / VFBS (sender) → filter chips
       unit: get(row, 'unit'),                    // Office / Store (sender) → filter chips
-      body: text
+      body: text,
+      hl: hCol >= 0 && String(row[hCol]).trim().toUpperCase() === 'TRUE',   // Highlight ticked
+      region: regions[get(row, 'key')] || ''                                // South / North / ''
     });
   }
   return out;
@@ -102,6 +134,10 @@ function testWall() {
   CacheService.getScriptCache().remove('wall:n');
   var letters = buildWall_();
   console.log(letters.length + ' letter(s) would be shown.');
+  var hl = letters.filter(function (l) { return l.hl; });
+  console.log('Highlight: ' + hl.length + ' (South ' + hl.filter(function (l) { return l.region === 'South'; }).length +
+    ', North ' + hl.filter(function (l) { return l.region === 'North'; }).length +
+    ', no region ' + hl.filter(function (l) { return !l.region; }).length + ' → shown after the South/North sequence)');
   console.log(JSON.stringify(letters.slice(0, 5), null, 2));
 }
 

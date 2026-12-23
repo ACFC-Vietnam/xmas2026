@@ -5,6 +5,8 @@
   'use strict';
   var cfg = window.XMAS_CONFIG || {};
   var OPEN_AT = Date.parse(cfg.wishWallOpenAt || '2026-12-18T00:00:00+07:00');
+  var HL_FROM = Date.parse(cfg.wallHighlightFrom || '') || Infinity;   // Highlight ordering starts
+  var HL_REFRESH_MS = 10 * 60 * 1000;                                   // re-check ticks while open
   var SPOT_MS = 10000;   // random letter changes every 10 s (was 8 s)
   var $ = function (id) { return document.getElementById(id); };
   var ww = $('ww'), wallEl = $('ww-wall'), stateEl = $('ww-state');
@@ -82,30 +84,75 @@
   }
 
   /* ---------- data ---------- */
-  function load() {
+  var baseOrder = {};   // id → position in this visit's shuffle (kept across refreshes)
+  function hlActive() { return Date.now() >= HL_FROM; }
+
+  // Highlighted letters first: 2 South → 1 North → repeat (one region runs out → the other continues),
+  // highlighted letters without a region next, then everything else in the visit's random order.
+  function arrange(list) {
+    list.forEach(function (l) { l._hl = false; });
+    if (!hlActive()) return list;
+    var S = [], N = [], U = [], rest = [];
+    list.forEach(function (l) {
+      if (!l.hl) rest.push(l);
+      else if (l.region === 'South') S.push(l);
+      else if (l.region === 'North') N.push(l);
+      else U.push(l);
+    });
+    var out = [], i = 0;
+    while (S.length || N.length) {
+      var wantSouth = i++ % 3 !== 2;
+      out.push((wantSouth ? (S.length ? S : N) : (N.length ? N : S)).shift());
+    }
+    out = out.concat(U);
+    out.forEach(function (l) { l._hl = true; });
+    return out.concat(rest);
+  }
+
+  function load(silent) {
     if (!cfg.appsScriptUrl) { setState('Những lá thư chưa được kết nối dữ liệu. Bạn quay lại sau nhé!'); return; }
-    setState('Đang treo những lá thư lên dây… 🎄');
+    if (!silent) setState('Đang treo những lá thư lên dây… 🎄');
     var url = cfg.appsScriptUrl + (cfg.appsScriptUrl.indexOf('?') > -1 ? '&' : '?') + 'action=wall&t=' + Math.floor(Date.now() / 60000);
     fetch(url, { method: 'GET', redirect: 'follow' })
       .then(function (r) { return r.json(); })
       .then(function (res) {
         if (!res || !res.ok) throw new Error(res && res.code || 'ERROR');
-        // Fresh random order on every visit (Fisher–Yates), not the sheet order.
-        all = (res.letters || []).map(function (l) { l._k = fold(l.from + ' ' + l.to + ' ' + l.meta); return l; });
-        for (var i = all.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = all[i]; all[i] = all[j]; all[j] = t; }
+        if (silent && (sel >= 0 || !$('ww-overlay').hidden)) return;           // someone is reading: next time
+        var list = (res.letters || []).map(function (l) { l._k = fold(l.from + ' ' + l.to + ' ' + l.meta); return l; });
+        // Fresh random order on the first load of a visit (Fisher–Yates); refreshes keep it.
+        var fresh = list.filter(function (l) { return baseOrder[l.id] == null; });
+        for (var i = fresh.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = fresh[i]; fresh[i] = fresh[j]; fresh[j] = t; }
+        var n = Object.keys(baseOrder).length;
+        fresh.forEach(function (l) { baseOrder[l.id] = n++; });
+        list.sort(function (a, b) { return baseOrder[a.id] - baseOrder[b.id]; });
+        var sig = function (arr) { return arr.filter(function (l) { return l._hl; }).map(function (l) { return l.id; }).join(','); };
+        var before = sig(all);
+        all = arrange(list);
         $('ww-count').textContent = all.length;
         if (!all.length) { setState('Những lá thư đầu tiên sắp được treo lên rồi, bạn quay lại sau nhé! 🎄'); return; }
+        if (silent && sig(all) === before && view.length) return;            // nothing new to show
         setState('');
         live(true);
+        var y = window.scrollY;
         applyFilter();
-        track('wish_wall_loaded', { letters: all.length });
+        if (silent) window.scrollTo(0, y);
+        if (!silent) track('wish_wall_loaded', { letters: all.length });
       })
       .catch(function (err) {
         console.error(err);
+        if (silent) return;
         setState('Chưa tải được những lá thư 😢<br><button type="button" class="ww-btn" id="ww-retry">Thử lại</button>');
-        var b = $('ww-retry'); if (b) b.onclick = load;
+        var b = $('ww-retry'); if (b) b.onclick = function () { load(); };
       });
   }
+  // Highlight starts while the page is open → reload then, and keep picking up new ticks.
+  (function () {
+    var refresh = function () { setInterval(function () { if (!document.hidden) load(true); }, HL_REFRESH_MS); };
+    if (HL_FROM === Infinity) return;
+    var wait = HL_FROM - Date.now();
+    if (wait > 0 && wait < 864e5) setTimeout(function () { load(true); refresh(); }, wait + 3000);
+    else if (wait <= 0) refresh();
+  })();
 
   function applyFilter() {
     var f = filter.split(':'), q = fold(query).trim();
@@ -361,6 +408,8 @@
   /* random letter */
   function nextSpot() {
     if (!view.length) { spot = -1; return; }
+    var hl = []; for (var h = 0; h < view.length; h++) if (view[h]._hl) hl.push(h);
+    if (hl.length) { spot = hl[(hl.indexOf(spot) + 1) % hl.length]; return; }   // Highlight: in order
     if (view.length === 1) { spot = 0; return; }
     var n; do { n = Math.floor(Math.random() * view.length); } while (n === spot);
     spot = n;
