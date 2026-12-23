@@ -10,7 +10,8 @@ window.XMAS_CONFIG = {
   eventDate: '2026-12-23',
 
   // Wish Status page opens. The Apps Script enforces the same date server-side.
-  wishStatusOpenAt: '2026-12-18T00:00:00+07:00',
+  // Opened 18/12 00:00; temporarily locked again until 15:00 on 23/12 (event day).
+  wishStatusOpenAt: '2026-12-23T15:00:00+07:00',
 
   // Wish wall ("Bức tường ước nguyện") opens. Only letters with text in the Sheet's
   // "Nội dung hiển thị" column are shown, so it can open before every letter is reviewed.

@@ -37,6 +37,7 @@
   function setError(text) { err.textContent = text; err.hidden = !text; }
 
   form.addEventListener('submit', function (e) {
+    if (Date.now() < openAt) { e.preventDefault(); show(vLocked); tick(); clearInterval(timer); timer = setInterval(tick, 1000); return; }  // page left open across a lock
     e.preventDefault();
     var key = input.value.trim().replace(/\s+/g, '');
     setError('');
